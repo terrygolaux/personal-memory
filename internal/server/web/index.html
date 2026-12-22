@@ -487,6 +487,12 @@
       <p id="gift-applied" class="gift-applied" hidden></p>
       <div class="gift-view-options">
         <button id="gift-filter-toggle" type="button" aria-expanded="true" aria-controls="gift-filters">Filtres</button>
+        <label id="gift-grouping" class="gift-grouping" hidden>Grouper par<select id="gift-group">
+          <option value="recipient">Destinataire</option>
+          <option value="donor">Donateur</option>
+          <option value="status">Statut</option>
+          <option value="none">Aucun</option>
+        </select></label>
         <details id="gift-display" class="gift-display" hidden>
           <summary>Champs affichés</summary>
           <div id="gift-display-options" class="gift-display-options" role="group" aria-label="Champs affichés sur les cadeaux"></div>

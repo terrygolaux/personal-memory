@@ -168,3 +168,27 @@ test('un cadeau sans occasion se retrouve sous « Sans occasion » et « Toutes 
   await expect(card).toBeVisible();
   await expect(page.locator('#gifts').getByRole('button', { name: 'Livre de contes fictif' })).toBeVisible();
 });
+
+test('grouper les cadeaux par destinataire, donateur ou statut, choix conservé', async ({ page }) => {
+  await showGifts(page, { donor: 'Alice Exemple', recipient: 'Emma Exemple', occasion: 'Noël', year: 2025 });
+  const headings = page.locator('#gift-diagram').getByRole('heading', { level: 2 }).and(page.locator('.gift-group-heading h2'));
+  const grouping = page.getByRole('combobox', { name: 'Grouper par' });
+  await expect(grouping).toHaveValue('recipient');
+  await expect(headings).toHaveText(['Emma Exemple']);
+  await expect(page.locator('.gift-group-total')).toHaveText('1 cadeau');
+
+  await page.locator('#gift-display > summary').click();
+  await page.getByRole('checkbox', { name: /Prix/ }).check();
+  await expect(page.locator('.gift-group-total')).toHaveText('1 cadeau · 25,00 €');
+
+  await grouping.selectOption({ label: 'Donateur' });
+  await expect(headings).toHaveText(['Alice Exemple']);
+  await grouping.selectOption({ label: 'Statut' });
+  await expect(headings).toHaveText(['À préciser']);
+  await page.reload();
+  await expect(grouping).toHaveValue('status');
+  await expect(headings).toHaveText(['À préciser']);
+  await grouping.selectOption({ label: 'Aucun' });
+  await expect(headings).toHaveCount(0);
+  await expect(giftTitles(page)).toHaveText([/Livre de contes fictif/]);
+});

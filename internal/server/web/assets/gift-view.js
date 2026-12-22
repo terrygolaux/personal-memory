@@ -13,6 +13,8 @@ globalThis.PersonalGifts = (() => {
   const noOccasion = '~none';
   const retiredProperties = new Set(['cadeau', 'emballe']);
   const displayStorage = 'personal-memory.graph.gift-properties.v3';
+  const groupingStorage = 'personal-memory.graph.gift-grouping.v1';
+  const groupings = ['recipient', 'donor', 'status', 'none'];
   const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   const collator = new Intl.Collator('fr', { sensitivity: 'base' });
   const peopleList = new Intl.ListFormat('fr');
@@ -203,6 +205,8 @@ globalThis.PersonalGifts = (() => {
   let ui, request, parameters, appliedURL, shared;
   let displayedProperties = new Set(['statut', 'part_eur']);
   let visibleGifts = [];
+  let visibleGroups = [];
+  let grouping = 'recipient';
   let allGifts = [];
   let statusFilter = '';
   // Un cadeau dont on vient de changer le statut reste visible jusqu’au prochain filtrage.
@@ -513,9 +517,8 @@ globalThis.PersonalGifts = (() => {
     for (const part of $('gift-diagram').querySelectorAll('.gift-part')) part.hidden = !displayedProperties.has('part_eur');
     const statuses = ui.propertyPresentation(giftType, 'statut').values || {};
     const editable = !shared && ui.canWrite();
-    const cards = $('gift-diagram').querySelectorAll('.gift-card');
-    for (const [index, gift] of visibleGifts.entries()) {
-      const card = cards[index];
+    for (const gift of visibleGifts) {
+      const card = $('gift-diagram').querySelector(`[data-gift="${CSS.escape(gift.id)}"] .gift-card`);
       const summary = card.firstElementChild;
       for (const badge of summary.querySelectorAll('[data-status],[data-price]')) badge.remove();
       card.querySelector('.gift-status-select')?.remove();
@@ -542,6 +545,59 @@ globalThis.PersonalGifts = (() => {
       const fields = cardProperties(gift);
       if (fields.childElementCount) card.append(fields);
     }
+    const totals = $('gift-diagram').querySelectorAll('.gift-group-total');
+    for (const [index, group] of visibleGroups.entries()) totals[index].textContent = groupSummary(group.gifts);
+  }
+
+  /** Nombre de cadeaux et, si le prix est affiché, budget du groupe. */
+  function groupSummary(gifts) {
+    const summary = gifts.length === 1 ? '1 cadeau' : gifts.length + ' cadeaux';
+    if (!displayedProperties.has('prix_eur')) return summary;
+    let total = 0, priced = 0;
+    for (const gift of gifts) {
+      // Un cadeau commun répète son prix sur chaque attribution : il ne compte qu’une fois.
+      const prices = new Set(gift.assertions.map(assertion => assertion.properties?.prix_eur).filter(Number.isFinite));
+      if (prices.size !== 1) continue;
+      total += [...prices][0];
+      priced++;
+    }
+    if (!priced) return summary;
+    const unpriced = gifts.length - priced;
+    return `${summary} · ${euros.format(total)}${unpriced ? ` (${unpriced} sans prix unique)` : ''}`;
+  }
+
+  /** Répartit les cadeaux par destinataires, par donateurs ou par statut, chaque cadeau dans un seul groupe. */
+  function groupRows(gifts, mode) {
+    const groups = new Map();
+    const ranks = [noStatus, ...statusOrder];
+    const labels = new Map([[noStatus, 'À préciser'], ['mixed', 'Plusieurs statuts'], ...statusLabels()]);
+    for (const gift of gifts) {
+      let key, label, rank = 0;
+      if (mode === 'status') {
+        key = giftStatus(gift) || noStatus;
+        label = labels.get(key) || ui.formatProperty(giftType, 'statut', key);
+        rank = ranks.includes(key) ? ranks.indexOf(key) : ranks.length;
+      } else {
+        const people = mode === 'donor' ? gift.donors : gift.recipients;
+        const sorted = [...people].sort((a, b) => collator.compare(a.name, b.name));
+        key = sorted.map(person => person.id).join(' ');
+        label = peopleList.format(sorted.map(person => person.name));
+      }
+      if (!groups.has(key)) groups.set(key, { label, rank, gifts: [] });
+      groups.get(key).gifts.push(gift);
+    }
+    return [...groups.values()].sort((a, b) => a.rank - b.rank || collator.compare(a.label, b.label));
+  }
+
+  function giftGroup(group, expanded) {
+    const section = node('li', 'gift-group');
+    const heading = node('div', 'gift-group-heading');
+    heading.append(node('h2', '', group.label), node('span', 'gift-group-total'));
+    const list = node('ol', 'gift-group-list');
+    list.setAttribute('aria-label', group.label);
+    list.append(...group.gifts.map(gift => giftRow(gift, expanded.has(gift.id))));
+    section.append(heading, list);
+    return section;
   }
 
   function renderDisplayOptions(gifts) {
@@ -610,7 +666,13 @@ globalThis.PersonalGifts = (() => {
     const mode = activeStatusFilter();
     const gifts = mode ? all.filter(gift => pinnedGifts.has(gift.id) || matchesStatus(gift, mode)) : all;
     visibleGifts = gifts;
-    $('gift-diagram').replaceChildren(...gifts.map(gift => giftRow(gift, expanded.has(gift.id))));
+    // Une vue partagée reste groupée par destinataire, sans réglage.
+    const groupedBy = shared ? 'recipient' : grouping;
+    visibleGroups = groupedBy === 'none' ? [] : groupRows(gifts, groupedBy);
+    $('gift-diagram').replaceChildren(...(groupedBy === 'none'
+      ? gifts.map(gift => giftRow(gift, expanded.has(gift.id)))
+      : visibleGroups.map(group => giftGroup(group, expanded))));
+    $('gift-grouping').hidden = shared || !all.length;
     syncDisplayedProperties();
     renderDisplayOptions(all);
     renderStatusFilter(all);
@@ -718,6 +780,7 @@ globalThis.PersonalGifts = (() => {
     parameters = null;
     appliedURL = '';
     visibleGifts = [];
+    visibleGroups = [];
     allGifts = [];
     statusFilter = '';
     pinnedGifts.clear();
@@ -743,6 +806,7 @@ globalThis.PersonalGifts = (() => {
     $('gift-exclusions').hidden = true;
     $('gift-diagram').replaceChildren();
     $('gift-diagram').setAttribute('aria-busy', 'false');
+    $('gift-grouping').hidden = true;
     $('gift-display').hidden = true;
     $('gift-display').open = false;
     $('gift-display-options').replaceChildren();
@@ -824,6 +888,18 @@ globalThis.PersonalGifts = (() => {
       if (target.value === 'statut') drawGifts(allGifts, expandedGifts());
       else syncDisplayedProperties();
       try { localStorage.setItem(displayStorage, JSON.stringify([...displayedProperties])); }
+      catch { ui.notify('Vos choix d’affichage restent disponibles pour cette session.'); }
+    });
+    const groupSelect = $('gift-group');
+    try {
+      const stored = localStorage.getItem(groupingStorage);
+      if (groupings.includes(stored)) grouping = stored;
+    } catch { /* Storage may be unavailable. */ }
+    groupSelect.value = grouping;
+    groupSelect.addEventListener('change', () => {
+      grouping = groupSelect.value;
+      drawGifts(allGifts, expandedGifts());
+      try { localStorage.setItem(groupingStorage, grouping); }
       catch { ui.notify('Vos choix d’affichage restent disponibles pour cette session.'); }
     });
     const form = $('gift-filters');
