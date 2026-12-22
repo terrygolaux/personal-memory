@@ -19,6 +19,7 @@ Suivre le [guide d’installation](docs/installation.md). Il faut un domaine en 
 | Sujet | Page |
 | --- | --- |
 | Outils MCP et permissions | [Contrat domain-v1](docs/mcp-domain-v1.md) |
+| Schéma SQLite et relations entre les tables | [Modèle de données](docs/data-model.md) |
 | Propriétés typées des relations | [Propriétés des assertions](docs/assertion-properties.md) |
 | Journal des souvenirs | [Journal](docs/journal.md) |
 | Arbre généalogique | [Arbre](docs/graph-family-tree.md) |
