@@ -496,8 +496,8 @@
         <input type="hidden" name="section" value="gifts">
         <div class="gift-identity-filter"><div id="gift-donor-search" class="gift-identity-search"></div><ul id="gift-selected-donors" class="gift-selected-identities" aria-label="Donateurs sélectionnés" hidden></ul></div>
         <div class="gift-identity-filter"><div id="gift-recipient-search" class="gift-identity-search"></div><ul id="gift-selected-recipients" class="gift-selected-identities" aria-label="Destinataires sélectionnés" hidden></ul></div>
-        <label for="gift-occasion">Occasion<input id="gift-occasion" name="occasion" type="text" maxlength="160" required></label>
-        <label for="gift-year">Année<input id="gift-year" name="year" type="number" min="1" max="9999" step="1" required></label>
+        <label for="gift-occasion">Occasion<select id="gift-occasion" name="occasion"></select></label>
+        <label for="gift-year">Année<select id="gift-year" name="year"></select></label>
         <div class="gift-filter-actions">
           <details id="gift-exclusions" hidden>
             <summary>Destinataires à exclure <span id="gift-exclusion-count"></span></summary>

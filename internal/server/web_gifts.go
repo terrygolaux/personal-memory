@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -76,13 +75,10 @@ func (b *graphWeb) writeGift(ctx context.Context, w http.ResponseWriter, r *http
 		return
 	}
 	name, _ := input.Properties["cadeau"].(string)
-	occasion, _ := input.Properties["occasion"].(string)
-	number, _ := input.Properties["annee"].(json.Number)
-	year, yearErr := strconv.Atoi(number.String())
 	shared := len(input.Contributors) != 0
 	contextName := giftContextName(input.ContextName)
 	if !memory.ValidID(input.RequestKey) || !memory.ValidID(input.DonorID) || !memory.ValidID(input.RecipientID) ||
-		strings.TrimSpace(name) == "" || strings.TrimSpace(occasion) == "" || yearErr != nil || year < 1 || year > 9999 ||
+		strings.TrimSpace(name) == "" || !memory.ValidGiftPeriod(input.Properties) ||
 		len(input.Contributors) > 16 || shared != (contextName != "") || !shared && input.DonorPart != nil {
 		graphError(w, 400, "INVALID_GIFT")
 		return

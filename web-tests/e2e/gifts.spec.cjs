@@ -12,8 +12,8 @@ async function showGifts(page, { donor, recipient, occasion, year }) {
   await page.goto('/graph/?section=gifts');
   if (donor) await chooseIdentity(page, 'donor', donor);
   if (recipient) await chooseIdentity(page, 'recipient', recipient);
-  await page.locator('#gift-occasion').fill(occasion);
-  await page.locator('#gift-year').fill(String(year));
+  await page.locator('#gift-occasion').selectOption(occasion);
+  await page.locator('#gift-year').selectOption(String(year));
   await page.getByRole('button', { name: 'Appliquer' }).click();
   await expect(page.locator('#gifts')).toContainText(`${occasion} ${year}`);
 }
@@ -107,16 +107,15 @@ test('un ancien lien « emballés » ouvre le statut Emballé', async ({ page })
 
 test('ajouter un cadeau puis le retrouver dans la liste', async ({ page }) => {
   const title = unique('Jeu fictif');
-  await showGifts(page, { donor: 'Alice Exemple', occasion: 'Anniversaire', year: 2026 });
-  await expect(page.locator('#gifts')).toContainText('Aucun cadeau pour ces filtres.');
+  await showGifts(page, { donor: 'Alice Exemple', occasion: 'Noël', year: 2025 });
   await page.locator('#gift-add').click();
   const editor = page.locator('#gift-editor');
   await expect(editor).toContainText('Offert par Alice Exemple');
   await editor.getByRole('searchbox', { name: 'Destinataire' }).fill('Gaston');
   await editor.locator('.picker-result', { hasText: 'Gaston Exemple' }).click();
   await editor.getByRole('textbox', { name: 'Cadeau', exact: true }).fill(title);
-  await editor.getByRole('combobox', { name: 'Occasion' }).selectOption({ label: 'Anniversaire' });
-  await editor.getByRole('textbox', { name: 'Année' }).fill('2026');
+  await editor.getByRole('combobox', { name: 'Occasion' }).selectOption({ label: 'Noël' });
+  await editor.getByRole('textbox', { name: 'Année' }).fill('2025');
   await editor.getByRole('textbox', { name: 'Prix (€)' }).fill('42');
   await editor.getByRole('textbox', { name: /Source ou information/ }).fill('Ajout fictif par le test de bout en bout.');
   await editor.getByRole('button', { name: 'Vérifier les changements' }).click();
@@ -127,4 +126,45 @@ test('ajouter un cadeau puis le retrouver dans la liste', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#gifts').getByRole('button', { name: title })).toBeVisible();
   await expect(page.locator('#gifts')).toContainText('Gaston Exemple');
+});
+
+test('les listes proposent les occasions et années des personnes choisies', async ({ page }) => {
+  await page.goto('/graph/?section=gifts');
+  await chooseIdentity(page, 'recipient', 'Inès Imaginaire');
+  await expect(page.locator('#gift-year option', { hasText: '2024' })).toHaveCount(1);
+  await expect(page.locator('#gift-occasion option')).toHaveText(['Toutes', 'Noël', 'Sans occasion']);
+});
+
+test('un cadeau sans occasion se retrouve sous « Sans occasion » et « Toutes »', async ({ page }) => {
+  const title = unique('Guirlande fictive');
+  await showGifts(page, { donor: 'Alice Exemple', occasion: 'Noël', year: 2025 });
+  await page.locator('#gift-add').click();
+  const editor = page.locator('#gift-editor');
+  await editor.getByRole('searchbox', { name: 'Destinataire' }).fill('Gaston');
+  await editor.locator('.picker-result', { hasText: 'Gaston Exemple' }).click();
+  await editor.getByRole('textbox', { name: 'Cadeau', exact: true }).fill(title);
+  await editor.getByRole('combobox', { name: 'Occasion' }).selectOption({ label: 'Non renseigné' });
+  await editor.getByRole('textbox', { name: 'Année' }).fill('');
+  await editor.getByRole('textbox', { name: /Source ou information/ }).fill('Ajout fictif sans occasion.');
+  await editor.getByRole('button', { name: 'Vérifier les changements' }).click();
+  await editor.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(editor).toBeHidden();
+  const card = page.locator('#gifts').getByRole('button', { name: title });
+  await expect(card).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Filtres' }).click();
+  await page.locator('#gift-occasion').selectOption({ label: 'Sans occasion' });
+  await expect(page.locator('#gift-year')).toHaveValue('');
+  await page.getByRole('button', { name: 'Appliquer' }).click();
+  await expect(page.locator('#gift-title')).toHaveText('Sans occasion · toutes les années');
+  await expect(card).toBeVisible();
+  await page.reload();
+  await expect(card).toBeVisible();
+
+  await page.getByRole('button', { name: 'Filtres' }).click();
+  await page.locator('#gift-occasion').selectOption({ label: 'Toutes' });
+  await page.getByRole('button', { name: 'Appliquer' }).click();
+  await expect(page.locator('#gift-title')).toHaveText('Tous les cadeaux');
+  await expect(card).toBeVisible();
+  await expect(page.locator('#gifts').getByRole('button', { name: 'Livre de contes fictif' })).toBeVisible();
 });

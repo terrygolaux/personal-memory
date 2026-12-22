@@ -34,6 +34,22 @@ type GiftContributionChange struct {
 	Remove  bool            `json:"remove,omitempty"`
 }
 
+// ValidGiftPeriod checks a gift's occasion and year. Both are optional.
+func ValidGiftPeriod(properties map[string]any) bool {
+	if value, ok := properties["occasion"]; ok {
+		occasion, text := value.(string)
+		if !text || strings.TrimSpace(occasion) == "" || utf8.RuneCountInString(occasion) > 160 {
+			return false
+		}
+	}
+	if value, ok := properties["annee"]; ok {
+		number, numeric := value.(json.Number)
+		year, err := number.Float64()
+		return numeric && err == nil && year >= 1 && year <= 9999 && year == math.Trunc(year)
+	}
+	return true
+}
+
 func (s *SQLite) ReviseCommonGift(ctx context.Context, owner string, w CommonGiftRevision) (DomainReceipt, error) {
 	if !ValidID(w.ID) || !ValidID(w.RecipientID) || w.ExpectedVersion < 1 {
 		return DomainReceipt{}, invalidGiftRevision()
@@ -72,11 +88,7 @@ func (s *SQLite) ReviseCommonGift(ctx context.Context, owner string, w CommonGif
 				}
 			}
 			name, _ := content.Properties["cadeau"].(string)
-			occasion, _ := content.Properties["occasion"].(string)
-			yearNumber, _ := content.Properties["annee"].(json.Number)
-			year, err := yearNumber.Float64()
-			if strings.TrimSpace(name) == "" || strings.TrimSpace(occasion) == "" || utf8.RuneCountInString(occasion) > 160 ||
-				err != nil || year < 1 || year > 9999 || year != math.Trunc(year) {
+			if strings.TrimSpace(name) == "" || !ValidGiftPeriod(content.Properties) {
 				return nil, invalidGiftRevision()
 			}
 			changes = append(changes, giftAssertionUpdate(gift, content))

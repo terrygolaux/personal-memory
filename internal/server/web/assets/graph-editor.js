@@ -565,18 +565,23 @@
       summary(changes) { return Object.entries(changes).map(([name, value]) => `${propertyPresentation(type.value,name).label} : ${originalValue(name)} → ${value === null ? 'non renseigné (valeur retirée)' : formatProperty(type.value,name,value)}`); },
     };
   }
+  // L’occasion et l’année sont facultatives ; renseignées, elles restent contrôlées.
   function validateGiftProperties(properties) {
-    if (typeof properties.cadeau !== 'string' || !properties.cadeau.trim() ||
-        typeof properties.occasion !== 'string' || !properties.occasion.trim() || properties.occasion.length > 160 ||
-        !Number.isInteger(properties.annee) || properties.annee < 1 || properties.annee > 9999) {
-      throw new Error('Renseignez le nom du cadeau, une occasion de 160 caractères maximum et une année de 1 à 9999.');
+    const { cadeau, occasion, annee } = properties;
+    if (typeof cadeau !== 'string' || !cadeau.trim() ||
+        (occasion != null && (typeof occasion !== 'string' || !occasion.trim() || occasion.length > 160)) ||
+        (annee != null && (!Number.isInteger(annee) || annee < 1 || annee > 9999))) {
+      throw new Error('Renseignez le nom du cadeau. L’occasion (160 caractères maximum) et l’année (1 à 9999) sont facultatives.');
     }
   }
   function giftVisibilityNote(properties, recipientId, scope) {
     if (scope.excluded.includes(recipientId)) return 'Le destinataire est exclu de la vue actuelle. Le cadeau sera masqué ici.';
     if (scope.included.length && !scope.included.includes(recipientId)) return 'Le destinataire ne fait pas partie de la sélection actuelle. Le cadeau sera masqué ici.';
-    if (properties.occasion !== scope.occasion || properties.annee !== Number(scope.year)) {
-      return `Ce cadeau apparaîtra dans la vue ${properties.occasion} ${properties.annee}.`;
+    const { occasion, annee } = properties;
+    if ((scope.occasion && (scope.occasion === '~none' ? occasion : occasion !== scope.occasion)) ||
+        (scope.year && annee !== Number(scope.year))) {
+      const period = [occasion || 'Sans occasion', annee].filter(Boolean).join(' ');
+      return `Ce cadeau apparaîtra dans la vue ${period}.`;
     }
     return '';
   }
@@ -751,7 +756,10 @@
         : null;
       if (scope.donors.length === 1) form.append(text('p', `Offert par ${scope.donors[0].name}`, 'detail-note'));
       const recipient = entityPicker(form, 'Destinataire', null, true, { kinds:['person', 'foyer'] });
-      const defaults = { occasion:scope.occasion, annee:Number(scope.year) };
+      const defaults = {
+        ...(scope.occasion && scope.occasion !== '~none' ? { occasion:scope.occasion } : {}),
+        ...(scope.year ? { annee:Number(scope.year) } : {}),
+      };
       const properties = relationPropertyFields(form, { value:type }, { type, properties:defaults }, 'Propriétés du cadeau');
       const canAddContributors = state.schema.some(definition => definition.name === 'CONTRIBUE_AU_CADEAU' && definition.status !== 'retired') &&
         state.schema.some(definition => definition.name === 'cadeau_commun' && definition.category === 'entity' && definition.status !== 'retired');
@@ -778,7 +786,7 @@
           });
           const payload = { request_key:key, household_id:giver.id, recipient_id:to.id, properties:values, source };
           if (participants.length) {
-            payload.context_name = `${values.cadeau} pour ${to.name} · ${values.occasion} ${values.annee} · ${donorName}`;
+            payload.context_name = [`${values.cadeau} pour ${to.name}`, [values.occasion, values.annee].filter(Boolean).join(' '), donorName].filter(Boolean).join(' · ');
             payload.household_part = giftPart(shared.share);
             payload.contributors = participants.map(({ id, part }) => ({ id, part }));
           }
@@ -786,7 +794,7 @@
         },
         summary(p) {
           const amount = part => part == null ? '' : ` · ${new Intl.NumberFormat('fr-FR', { style:'currency', currency:'EUR' }).format(part)}`;
-          const lines = [`${p.properties.cadeau} pour ${recipientName}`, `${p.properties.occasion} ${p.properties.annee}`,
+          const lines = [`${p.properties.cadeau} pour ${recipientName}`, [p.properties.occasion, p.properties.annee].filter(Boolean).join(' ') || 'Sans occasion',
             ...Object.entries(p.properties).filter(([name]) => !['cadeau','occasion','annee'].includes(name))
               .map(([name,value]) => `${propertyPresentation(type,name).label} · ${formatProperty(type,name,value)}`)];
           if (participants.length) lines.push(donorName + amount(p.household_part), ...participants.map(person => person.name + amount(person.part)));

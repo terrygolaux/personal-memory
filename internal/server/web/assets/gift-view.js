@@ -9,6 +9,8 @@ globalThis.PersonalGifts = (() => {
   // Parcours d’un cadeau, dans l’ordre ; « delegated » est suivi par quelqu’un d’autre.
   const statusOrder = ['idea', 'ordered', 'received', 'wrapped', 'gifted', 'delegated'];
   const noStatus = 'none';
+  // Valeur de filtre pour les cadeaux sans occasion ; une occasion ou une année vide signifie « Toutes ».
+  const noOccasion = '~none';
   const retiredProperties = new Set(['cadeau', 'emballe']);
   const displayStorage = 'personal-memory.graph.gift-properties.v3';
   const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -21,7 +23,7 @@ globalThis.PersonalGifts = (() => {
   function readFilters(parameters, uuid, currentYear) {
     const roots = [...new Set(parameters.getAll('root').filter(Boolean).map(id => id.toLowerCase()))];
     const occasion = (parameters.get('occasion') ?? 'Noël').trim();
-    const year = parameters.get('year') ?? String(currentYear);
+    const year = (parameters.get('year') ?? String(currentYear)).trim();
     const included = [...new Set(parameters.getAll('recipient').map(id => id.toLowerCase()))];
     const excluded = [...new Set(parameters.getAll('exclude').map(id => id.toLowerCase()))];
     // Les anciens liens « wrapped=yes » ouvrent le statut Emballé.
@@ -29,8 +31,8 @@ globalThis.PersonalGifts = (() => {
     const status = [...statusOrder, noStatus].includes(requested) ? requested : '';
     return {
       roots, occasion, year, included, excluded, status,
-      valid: roots.length <= maxDonors && roots.every(uuid) && !!occasion && occasion.length <= 160 &&
-        /^[0-9]{1,4}$/.test(year) && Number(year) > 0 && included.every(uuid) && excluded.every(uuid),
+      valid: roots.length <= maxDonors && roots.every(uuid) && occasion.length <= 160 &&
+        (!year || (/^[0-9]{1,4}$/.test(year) && Number(year) > 0)) && included.every(uuid) && excluded.every(uuid),
     };
   }
 
@@ -38,11 +40,32 @@ globalThis.PersonalGifts = (() => {
     const query = new URLSearchParams({ section: 'gifts' });
     for (const id of [...roots].sort()) query.append('root', id);
     query.set('occasion', occasion);
-    query.set('year', String(Number(year)));
+    query.set('year', year && String(Number(year)));
     for (const id of [...included].sort()) query.append('recipient', id);
     for (const id of [...excluded].sort()) query.append('exclude', id);
     if (status) query.set('status', status);
     return '/graph/?' + query;
+  }
+
+  function matchesPeriod(properties = {}, { occasion, year }) {
+    return (!occasion || (occasion === noOccasion ? !properties.occasion : properties.occasion === occasion)) &&
+      (!year || properties.annee === Number(year));
+  }
+
+  function periodLabel({ occasion, year }) {
+    const name = occasion === noOccasion ? 'Sans occasion' : occasion;
+    if (name) return year ? `${name} ${Number(year)}` : `${name} · toutes les années`;
+    return year ? `Toutes les occasions ${Number(year)}` : 'Tous les cadeaux';
+  }
+
+  /** Occasions et années présentes dans les cadeaux des personnes choisies. */
+  function periodChoices(assertions) {
+    const occasions = new Set(), years = new Set();
+    for (const { properties } of assertions) {
+      if (properties?.occasion) occasions.add(properties.occasion);
+      if (Number.isInteger(properties?.annee)) years.add(properties.annee);
+    }
+    return { occasions: [...occasions].sort(collator.compare), years: [...years].sort((a, b) => b - a).map(String) };
   }
 
   function giftTitle(assertions) {
@@ -67,40 +90,45 @@ globalThis.PersonalGifts = (() => {
     throw new Error('La lecture des résultats est incomplète.');
   }
 
-  async function loadGifts(api, filters, signal) {
-    const labels = new Map(), assertions = new Map(), contributors = new Map();
-    const now = new Date().toISOString();
-    const anchors = filters.roots.length ? filters.roots : filters.included;
-    const giftFilter = {
-      relations: [giftType], direction: filters.roots.length ? 'out' : 'in',
-      properties: [
-        { type: giftType, name: 'occasion', op: 'eq', value: filters.occasion },
-        { type: giftType, name: 'annee', op: 'eq', value: String(Number(filters.year)) },
-      ],
-    };
-    async function read(id, filter, consume, at = '') {
-      await readPages(async cursor => {
-        const page = await api('exploration', { id, filter: JSON.stringify(filter), cursor, at }, signal);
-        for (const entity of [page.entity, ...(page.related_entities || [])]) labels.set(entity.id, entity);
-        for (const assertion of page.assertions.items) consume(assertion);
-        return page.assertions.next_cursor;
-      });
-    }
+  async function readExploration(api, signal, labels, id, filter, consume, at = '') {
+    await readPages(async cursor => {
+      const page = await api('exploration', { id, filter: JSON.stringify(filter), cursor, at }, signal);
+      for (const entity of [page.entity, ...(page.related_entities || [])]) labels.set(entity.id, entity);
+      for (const assertion of page.assertions.items) consume(assertion);
+      return page.assertions.next_cursor;
+    });
+  }
+
+  /** Tous les cadeaux des personnes choisies : ils alimentent les listes et le filtre « Sans occasion ». */
+  async function readAssignments(api, { roots, included, excluded }, signal) {
+    const labels = new Map(), assertions = new Map();
+    const anchors = roots.length ? roots : included;
+    const filter = { relations: [giftType], direction: roots.length ? 'out' : 'in' };
     for (let offset = 0; offset < anchors.length; offset += 4) {
       await Promise.all(anchors.slice(offset, offset + 4).map(id =>
-        read(id, giftFilter, assertion => assertions.set(assertion.id, assertion))));
+        readExploration(api, signal, labels, id, filter, assertion => assertions.set(assertion.id, assertion))));
     }
+    const choices = periodChoices([...assertions.values()].filter(({ object_id: id }) =>
+      !excluded.includes(id) && (!included.length || included.includes(id))));
+    return { labels, assertions: [...assertions.values()], choices };
+  }
+
+  async function loadGifts(api, filters, signal) {
+    const contributors = new Map();
+    const now = new Date().toISOString();
+    const { labels, assertions, choices } = await readAssignments(api, filters, signal);
     const donors = filters.roots.map(id => labels.get(id));
     if (donors.some(donor => !donorKinds.includes(donor?.kind) || donor.merged_into)) {
       throw Object.assign(new Error('Choisissez une personne ou un foyer pour afficher ses cadeaux.'), { missing: true });
     }
 
-    const { groups, recipientIds } = groupGifts(assertions.values(), labels, filters);
+    const matching = assertions.filter(assertion => matchesPeriod(assertion.properties, filters));
+    const { groups, recipientIds } = groupGifts(matching, labels, filters);
     const contexts = [...groups.values()].filter(gift => gift.common);
     for (let offset = 0; offset < contexts.length; offset += 4) {
       await Promise.all(contexts.slice(offset, offset + 4).map(async ({ id }) => {
         const parts = [];
-        await read(id, { relations: [contributionType], direction: 'in' }, assertion => parts.push(assertion), now);
+        await readExploration(api, signal, labels, id, { relations: [contributionType], direction: 'in' }, assertion => parts.push(assertion), now);
         contributors.set(id, parts);
       }));
     }
@@ -119,7 +147,7 @@ globalThis.PersonalGifts = (() => {
     }
 
     const recipients = [...candidates].map(id => labels.get(id) || { id, name: 'Destinataire indisponible' });
-    return { donors, gifts: giftDisplayData(groups, labels, contributors, new Set(filters.excluded)), recipients: recipients.sort((a, b) => collator.compare(a.name, b.name)) };
+    return { donors, choices, gifts: giftDisplayData(groups, labels, contributors, new Set(filters.excluded)), recipients: recipients.sort((a, b) => collator.compare(a.name, b.name)) };
   }
 
   function groupContributions(parts) {
@@ -326,6 +354,25 @@ globalThis.PersonalGifts = (() => {
     $('gift-exclusion-count').textContent = count ? '(' + count + ')' : '';
   }
 
+  function fillSelect(id, selected, options) {
+    const select = $(id);
+    select.replaceChildren(...options.map(([value, label]) => {
+      const option = node('option', '', label);
+      option.value = value;
+      return option;
+    }));
+    select.value = selected;
+  }
+
+  function fillPeriodChoices({ occasion, year }, { occasions, years } = { occasions: [], years: [] }) {
+    // La valeur filtrée reste proposée, même sans aucun cadeau correspondant.
+    const names = new Set(occasions), numbers = new Set(years);
+    if (occasion && occasion !== noOccasion) names.add(occasion);
+    if (year) numbers.add(String(Number(year)));
+    fillSelect('gift-occasion', occasion, [['', 'Toutes'], ...[...names].sort(collator.compare).map(name => [name, name]), [noOccasion, 'Sans occasion']]);
+    fillSelect('gift-year', year && String(Number(year)), [['', 'Toutes'], ...[...numbers].sort((a, b) => b - a).map(value => [value, value])]);
+  }
+
   function formFilters() {
     const query = new URLSearchParams(new FormData($('gift-filters')));
     for (const { parameter, selected } of identityFilters) {
@@ -333,6 +380,18 @@ globalThis.PersonalGifts = (() => {
     }
     if (statusFilter) query.set('status', statusFilter);
     return readFilters(query, ui.GraphURL.uuid, new Date().getFullYear());
+  }
+
+  let choicesRead = 0;
+  async function refreshPeriodChoices(controller) {
+    const turn = ++choicesRead;
+    const { roots, included, excluded } = formFilters();
+    try {
+      const { choices } = await readAssignments(ui.api, { roots, included, excluded }, controller.signal);
+      if (turn !== choicesRead || controller.signal.aborted || request !== controller) return;
+      const { occasion, year } = formFilters();
+      fillPeriodChoices({ occasion, year }, choices);
+    } catch { /* Les listes restent inchangées ; « Appliquer » signalera l’erreur. */ }
   }
 
   function renderIdentitySelection(filter) {
@@ -350,6 +409,7 @@ globalThis.PersonalGifts = (() => {
         filter.selected.delete(entity.id);
         renderIdentitySelection(filter);
         syncCopy();
+        refreshPeriodChoices(request);
         search.focus();
       });
       chip.append(remove);
@@ -372,6 +432,7 @@ globalThis.PersonalGifts = (() => {
         filter.selected.set(entity.id, entity);
         renderIdentitySelection(filter);
         syncCopy();
+        refreshPeriodChoices(controller);
       },
     });
   }
@@ -606,8 +667,7 @@ globalThis.PersonalGifts = (() => {
     const status = $('gift-status');
     const graph = $('gift-diagram');
     const form = $('gift-filters');
-    $('gift-year').value = filters.year;
-    $('gift-occasion').value = filters.occasion;
+    if (filters.valid) fillPeriodChoices(filters);
     if (filters.valid) fillExclusions([], filters.excluded);
     status.textContent = 'Chargement des cadeaux…';
     graph.setAttribute('aria-busy', 'true');
@@ -625,9 +685,10 @@ globalThis.PersonalGifts = (() => {
       }
       for (const filter of identityFilters) renderIdentitySelection(filter);
       fillExclusions(result.recipients, filters.excluded);
+      fillPeriodChoices(filters, result.choices);
       graph.classList.toggle('gift-multiple-donors', result.donors.length !== 1);
       drawGifts(result.gifts);
-      $('gift-title').textContent = filters.occasion + ' ' + Number(filters.year);
+      $('gift-title').textContent = periodLabel(filters);
       const applied = $('gift-applied');
       const labels = [];
       if (result.donors.length) labels.push(peopleList.format(result.donors.map(donor => donor.name)));
@@ -702,6 +763,8 @@ globalThis.PersonalGifts = (() => {
     syncCopy();
     if ($('gift-copy').disabled || $('gift-diagram').getAttribute('aria-busy') === 'true') return null;
     const { roots, occasion, year, included, excluded } = formFilters();
+    // Un partage porte toujours sur une occasion et une année précises.
+    if (!occasion || occasion === noOccasion || !year) return null;
     const [root, ...additionalRoots] = [...roots].sort();
     return { kind: 'gifts', settings: { root, additional_roots: additionalRoots, occasion, year: Number(year), included, excluded, fields: [...displayedProperties] } };
   }
@@ -764,6 +827,10 @@ globalThis.PersonalGifts = (() => {
       catch { ui.notify('Vos choix d’affichage restent disponibles pour cette session.'); }
     });
     const form = $('gift-filters');
+    // Un cadeau sans occasion n’a souvent pas d’année non plus.
+    $('gift-occasion').addEventListener('change', ({ target }) => {
+      if (target.value === noOccasion) $('gift-year').value = '';
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       const filters = formFilters();

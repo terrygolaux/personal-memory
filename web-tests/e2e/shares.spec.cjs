@@ -64,8 +64,8 @@ test('partager une liste de cadeaux', async ({ page, browser, baseURL }) => {
   await page.goto('/graph/?section=gifts');
   await page.locator('#gift-donor-search').getByRole('searchbox').fill('Alice');
   await page.locator('#gift-donor-search .picker-result', { hasText: 'Alice Exemple' }).click();
-  await page.locator('#gift-occasion').fill('Noël');
-  await page.locator('#gift-year').fill('2025');
+  await page.locator('#gift-occasion').selectOption('Noël');
+  await page.locator('#gift-year').selectOption('2025');
   await page.getByRole('button', { name: 'Appliquer' }).click();
   await expect(page.locator('#gifts')).toContainText('Livre de contes fictif');
   await page.locator('#gift-share').click();

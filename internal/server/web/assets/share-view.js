@@ -217,7 +217,7 @@ globalThis.PersonalShares = (() => {
       refresh();
     }
 
-    $('gift-share').addEventListener('click', event => open(giftScope, 'Appliquez les filtres de Cadeaux pour partager la vue.', event.currentTarget));
+    $('gift-share').addEventListener('click', event => open(giftScope, 'Appliquez les filtres de Cadeaux avec une occasion et une année précises pour partager la vue.', event.currentTarget));
     $('family-share').addEventListener('click', event => open(familyScope, 'Affichez un arbre pour partager la vue.', event.currentTarget));
     close.addEventListener('click', () => dialog.close());
     retryList.addEventListener('click', refresh);
