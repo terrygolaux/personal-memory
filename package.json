@@ -1,0 +1,17 @@
+{
+  "name": "personal-memory-web-tests",
+  "private": true,
+  "description": "Tests de l’interface web du graphe (modules Node et parcours navigateur).",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test:web": "npm run test:web:unit && npm run test:web:e2e",
+    "test:web:unit": "node --test 'web-tests/unit/**/*.test.cjs'",
+    "test:web:e2e": "playwright test",
+    "test:web:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "request_key": "1440d1f0-2c30-4c50-a563-075a62aee028",
+  "entities": [
+    {
+      "ref": "paul",
+      "create": {
+        "kind": "person",
+        "given_names": [
+          "Paul"
+        ],
+        "family_name": "Démo"
+      }
+    },
+    {
+      "ref": "subscription",
+      "create": {
+        "kind": "subscription",
+        "name": "Fibre Démo"
+      }
+    },
+    {
+      "ref": "pool25",
+      "create": {
+        "kind": "project",
+        "name": "50 dos Démo (25 m)"
+      }
+    },
+    {
+      "ref": "pool50",
+      "create": {
+        "kind": "project",
+        "name": "50 dos Démo (50 m)"
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "category": "entity",
+      "name": "subscription",
+      "description": "Abonnement fictif"
+    },
+    {
+      "category": "relation",
+      "name": "HOLDS_SUBSCRIPTION",
+      "description": "Détient un abonnement",
+      "subject_kinds": [
+        "person"
+      ],
+      "object_kinds": [
+        "subscription"
+      ]
+    },
+    {
+      "category": "attribute",
+      "name": "swim_seconds",
+      "description": "Temps de natation en secondes, contexte d’épreuve comparable",
+      "subject_kinds": [
+        "person"
+      ],
+      "value_type": "number"
+    },
+    {
+      "category": "attribute",
+      "name": "price_eur",
+      "description": "Tarif en euros",
+      "subject_kinds": [
+        "subscription"
+      ],
+      "value_type": "number"
+    },
+    {
+      "category": "attribute",
+      "name": "billing_period",
+      "description": "Périodicité de facturation",
+      "subject_kinds": [
+        "subscription"
+      ],
+      "value_type": "string"
+    },
+    {
+      "category": "attribute",
+      "name": "download_mbps",
+      "description": "Débit descendant de l’offre en Mb/s, pas une mesure",
+      "subject_kinds": [
+        "subscription"
+      ],
+      "value_type": "number"
+    },
+    {
+      "category": "attribute",
+      "name": "upload_mbps",
+      "description": "Débit montant de l’offre en Mb/s, pas une mesure",
+      "subject_kinds": [
+        "subscription"
+      ],
+      "value_type": "number"
+    }
+  ],
+  "memories": [
+    {
+      "ref": "outage",
+      "kind": "event",
+      "text": "Exemple fictif : coupure Internet la nuit du 20 au 21 octobre 2026, résolue par redémarrage.",
+      "occurred_at": "2026-10-20",
+      "entities": [
+        {
+          "id": "$paul",
+          "role": "subject"
+        }
+      ]
+    },
+    {
+      "ref": "trip",
+      "kind": "event",
+      "text": "Exemple fictif : voyage à Lisbonne du 10 au 12 octobre 2026 inclus.",
+      "occurred_at": "2026-10-10",
+      "entities": [
+        {
+          "id": "$paul",
+          "role": "participant"
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "ref": "time1",
+      "kind": "attribute",
+      "type": "swim_seconds",
+      "subject_id": "$paul",
+      "value": 31.2,
+      "context_id": "$pool25",
+      "valid_from": "2023-06-01",
+      "valid_to": "2023-06-01"
+    },
+    {
+      "ref": "time2",
+      "kind": "attribute",
+      "type": "swim_seconds",
+      "subject_id": "$paul",
+      "value": 30.9,
+      "context_id": "$pool25",
+      "valid_from": "2023-06-01",
+      "valid_to": "2023-06-01"
+    },
+    {
+      "ref": "time3",
+      "kind": "attribute",
+      "type": "swim_seconds",
+      "subject_id": "$paul",
+      "value": 34.4,
+      "context_id": "$pool50",
+      "valid_from": "2023-06-01",
+      "valid_to": "2023-06-01"
+    },
+    {
+      "ref": "ownership",
+      "kind": "relation",
+      "type": "HOLDS_SUBSCRIPTION",
+      "subject_id": "$paul",
+      "object_id": "$subscription"
+    },
+    {
+      "ref": "price",
+      "kind": "attribute",
+      "type": "price_eur",
+      "subject_id": "$subscription",
+      "value": 24.99
+    },
+    {
+      "ref": "billing",
+      "kind": "attribute",
+      "type": "billing_period",
+      "subject_id": "$subscription",
+      "value": "mensuelle"
+    },
+    {
+      "ref": "download",
+      "kind": "attribute",
+      "type": "download_mbps",
+      "subject_id": "$subscription",
+      "value": 2000
+    },
+    {
+      "ref": "upload",
+      "kind": "attribute",
+      "type": "upload_mbps",
+      "subject_id": "$subscription",
+      "value": 800
+    }
+  ],
+  "source": {
+    "original_text": "Exemple entièrement fictif : Paul Démo a nagé le 50 m dos en 31,2 puis 30,9 secondes en bassin de 25 m, et 34,4 secondes en bassin de 50 m, le 1er juin 2023. Il détient Fibre Démo à 24,99 euros par mois, avec des débits d’offre de 2000/800 Mb/s, date de souscription inconnue. Il a subi une coupure Internet la nuit du 20 au 21 octobre 2026, résolue par redémarrage, et a voyagé à Lisbonne du 10 au 12 octobre 2026 inclus."
+  }
+}

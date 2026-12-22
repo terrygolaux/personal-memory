@@ -1,0 +1,35 @@
+{
+  "request_key": "22222222-2222-4222-8222-222222222222",
+  "entities": [
+    {
+      "ref": "sub",
+      "create": {
+        "name": "Abonnement Fictif",
+        "kind": "device"
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "category": "attribute",
+      "name": "PRICE",
+      "description": "Prix fictif",
+      "subject_kinds": [
+        "device"
+      ],
+      "value_type": "number"
+    }
+  ],
+  "assertions": [
+    {
+      "ref": "price",
+      "kind": "attribute",
+      "type": "PRICE",
+      "subject_id": "$sub",
+      "value": 9007199254740993
+    }
+  ],
+  "source": {
+    "original_text": "PRIVATE_DOMAIN_HTTP_PROOF_712"
+  }
+}

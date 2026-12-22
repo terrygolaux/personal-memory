@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "Identifiants UUID de requêtes dans les exemples et mesures documentés"
+  condition = "AND"
+  regexTarget = "line"
+  paths = [
+    '''(?:^|/)docs/examples/record-knowledge\.json$''',
+  ]
+  regexes = ['''(?i)^\s*"request_key"\s*:\s*"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"\s*,?\s*$''']

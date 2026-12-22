@@ -1,0 +1,43 @@
+name: personal-memory
+services:
+  mcp:
+    image: ${MEMORY_IMAGE:?Set the immutable GHCR image reference}
+    pull_policy: missing
+    user: "1000:1000"
+    restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    pids_limit: 32
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      MEMORY_MCP_RESOURCE_URL: ${MEMORY_MCP_RESOURCE_URL:?Set the public https://<domain>/mcp URL}
+      MEMORY_OAUTH_ISSUER: ${MEMORY_OAUTH_ISSUER:?Set the Auth0 issuer}
+      MEMORY_ALLOWED_SUBJECT: ${MEMORY_ALLOWED_SUBJECT:?Set the owner Auth0 subject}
+      MEMORY_WEB_CLIENT_ID: ${MEMORY_WEB_CLIENT_ID:-}
+      MEMORY_WEB_CLIENT_SECRET: ${MEMORY_WEB_CLIENT_SECRET:-}
+      MEMORY_WEB_WRITE_ENABLED: ${MEMORY_WEB_WRITE_ENABLED:-false}
+      MEMORY_STORE: sqlite
+      MEMORY_MCP_CATALOG: ${MEMORY_MCP_CATALOG:-domain-v1}
+      MEMORY_DB_PATH: /data/memory.sqlite
+      SQLITE_TMPDIR: /data
+      GOMEMLIMIT: 64MiB
+      GOMAXPROCS: "2"
+    volumes: [sqlite_data:/data]
+    networks:
+      proxy: {aliases: [personal-memory-mcp]}
+    healthcheck:
+      test: [CMD, /memory, healthcheck]
+      interval: 15s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "3"}
+volumes:
+  sqlite_data: {name: "${MEMORY_SQLITE_VOLUME:-personal-memory-sqlite-data}"}
+networks:
+  proxy: {external: true}

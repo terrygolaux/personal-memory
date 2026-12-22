@@ -1,0 +1,16 @@
+.git
+.env
+secrets
+backups
+work
+outputs
+
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+node_modules
+test-results
+playwright-report
+web-tests
+.e2e

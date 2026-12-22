@@ -1,0 +1,27 @@
+{
+  "name": "Personal Memory MCP",
+  "identifier": "https://memory.example.org/mcp",
+  "signing_alg": "RS256",
+  "token_lifetime": 3600,
+  "allow_offline_access": true,
+  "enforce_policies": true,
+  "token_dialect": "access_token_authz",
+  "scopes": [
+    {
+      "value": "memory:read",
+      "description": "Read personal memories"
+    },
+    {
+      "value": "memory:write",
+      "description": "Save and correct personal memories"
+    },
+    {
+      "value": "memory:delete",
+      "description": "Permanently delete explicitly identified memories and graph assertions"
+    },
+    {
+      "value": "memory:admin",
+      "description": "Administer the owner graph, including identity/type migrations and explicit dependency purges"
+    }
+  ]
+}

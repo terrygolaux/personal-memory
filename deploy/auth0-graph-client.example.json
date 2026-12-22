@@ -1,0 +1,10 @@
+{
+  "name": "Personal Memory — Graphe",
+  "app_type": "regular_web",
+  "is_first_party": true,
+  "oidc_conformant": true,
+  "token_endpoint_auth_method": "client_secret_post",
+  "grant_types": ["authorization_code"],
+  "callbacks": ["https://memory.example.org/graph/auth/callback"],
+  "jwt_configuration": {"alg": "RS256"}
+}

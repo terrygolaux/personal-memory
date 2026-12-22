@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Graphe · Personal Memory</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/graph/assets/icon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/graph/assets/icon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/graph/assets/icon-180.png">
+  <link rel="stylesheet" href="/graph/assets/app.css">
+  <script src="/graph/assets/family-pdf.js" defer></script>
+  <script src="/graph/assets/graph-url.js" defer></script>
+  <script src="/graph/assets/journal.js" defer></script>
+  <script src="/graph/assets/graph-layout.js" defer></script>
+  <script src="/graph/assets/family-model.js" defer></script>
+  <script src="/graph/assets/graph-state.js" defer></script>
+  <script src="/graph/assets/graph-api.js" defer></script>
+  <script src="/graph/assets/graph-editor.js" defer></script>
+  <script src="/graph/assets/family-view.js" defer></script>
+  <script src="/graph/assets/gift-view.js" defer></script>
+  <script src="/graph/assets/share-view.js" defer></script>
+  <script src="/graph/assets/quality-view.js" defer></script>
+  <script src="/graph/assets/home-view.js" defer></script>
+  <script src="/graph/assets/app.js" defer></script>
+</head>
+<body>
+  <!--
+  Lucide icons from lucide-static 0.468.0, https://lucide.dev/
+  ISC License
+
+  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+  Permission to use, copy, modify, and/or distribute this software for any
+  purpose with or without fee is hereby granted, provided that the above
+  copyright notice and this permission notice appear in all copies.
+
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+  Feather portions: MIT License
+  Copyright (c) 2013-present Cole Bemis
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+  -->
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-network" viewBox="0 0 24 24">
+      <rect x="16" y="16" width="6" height="6" rx="1" />
+      <rect x="2" y="16" width="6" height="6" rx="1" />
+      <rect x="9" y="2" width="6" height="6" rx="1" />
+      <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+      <path d="M12 12V8" />
+    </symbol>
+    <symbol id="icon-gift" viewBox="0 0 24 24">
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M5 12v8h14v-8M12 8v12M12 8H8.5A2.5 2.5 0 1 1 11 5.5L12 8Zm0 0h3.5A2.5 2.5 0 1 0 13 5.5L12 8Z" />
+    </symbol>
+    <symbol id="icon-book-open" viewBox="0 0 24 24">
+      <path d="M12 7v14" />
+      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+    </symbol>
+    <symbol id="icon-family-tree" viewBox="0 0 24 24">
+      <circle cx="6" cy="5" r="3" /><circle cx="18" cy="5" r="3" /><circle cx="12" cy="19" r="3" />
+      <path d="M6 8v3h12V8m-6 3v5" />
+    </symbol>
+    <symbol id="icon-git-fork" viewBox="0 0 24 24">
+      <circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" />
+      <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
+      <path d="M12 12v3" />
+    </symbol>
+    <symbol id="icon-users-round" viewBox="0 0 24 24">
+      <path d="M18 21a8 8 0 0 0-16 0" />
+      <circle cx="10" cy="8" r="5" />
+      <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+    </symbol>
+    <symbol id="icon-user-round" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="5" />
+      <path d="M20 21a8 8 0 0 0-16 0" />
+    </symbol>
+    <symbol id="icon-map-pin" viewBox="0 0 24 24">
+      <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+      <circle cx="12" cy="10" r="3" />
+    </symbol>
+    <symbol id="icon-building-2" viewBox="0 0 24 24">
+      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+      <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+      <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+      <path d="M10 6h4" />
+      <path d="M10 10h4" />
+      <path d="M10 14h4" />
+      <path d="M10 18h4" />
+    </symbol>
+    <symbol id="icon-house" viewBox="0 0 24 24">
+      <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+      <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </symbol>
+    <symbol id="icon-calendar-days" viewBox="0 0 24 24">
+      <path d="M8 2v4" />
+      <path d="M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
+      <path d="M8 14h.01" />
+      <path d="M12 14h.01" />
+      <path d="M16 14h.01" />
+      <path d="M8 18h.01" />
+      <path d="M12 18h.01" />
+      <path d="M16 18h.01" />
+    </symbol>
+    <symbol id="icon-gamepad-2" viewBox="0 0 24 24">
+      <line x1="6" x2="10" y1="11" y2="11" />
+      <line x1="8" x2="8" y1="9" y2="13" />
+      <line x1="15" x2="15.01" y1="12" y2="12" />
+      <line x1="18" x2="18.01" y1="10" y2="10" />
+      <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+    </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+      <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+      <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    </symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+    <symbol id="icon-focus" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+    </symbol>
+    <symbol id="icon-waypoints" viewBox="0 0 24 24">
+      <circle cx="12" cy="4.5" r="2.5" />
+      <path d="m10.2 6.3-3.9 3.9" />
+      <circle cx="4.5" cy="12" r="2.5" />
+      <path d="M7 12h10" />
+      <circle cx="19.5" cy="12" r="2.5" />
+      <path d="m13.8 17.7 3.9-3.9" />
+      <circle cx="12" cy="19.5" r="2.5" />
+    </symbol>
+    <symbol id="icon-refresh-cw" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
+    </symbol>
+    <symbol id="icon-briefcase-business" viewBox="0 0 24 24">
+      <path d="M12 12h.01" />
+      <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+      <path d="M22 13a18.15 18.15 0 0 1-20 0" />
+      <rect width="20" height="14" x="2" y="6" rx="2" />
+    </symbol>
+    <symbol id="icon-monitor" viewBox="0 0 24 24">
+      <rect width="20" height="14" x="2" y="3" rx="2" />
+      <line x1="8" x2="16" y1="21" y2="21" />
+      <line x1="12" x2="12" y1="17" y2="21" />
+    </symbol>
+    <symbol id="icon-paw-print" viewBox="0 0 24 24">
+      <circle cx="11" cy="4" r="2" />
+      <circle cx="18" cy="8" r="2" />
+      <circle cx="20" cy="16" r="2" />
+      <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
+    </symbol>
+    <symbol id="icon-car-front" viewBox="0 0 24 24">
+      <path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" />
+      <path d="M7 14h.01" />
+      <path d="M17 14h.01" />
+      <rect width="18" height="8" x="3" y="10" rx="2" />
+      <path d="M5 18v2" />
+      <path d="M19 18v2" />
+    </symbol>
+  </svg>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="app-header">
+    <a class="wordmark" id="app-home" href="/graph/" aria-label="Personal Memory, accueil"><img class="brand-mark" src="/graph/assets/icon-192.png" width="28" height="28" alt=""> Personal Memory</a>
+    <span class="header-label">Explorateur de graphe</span>
+    <span id="share-mode" class="muted" aria-live="polite"></span>
+    <nav id="app-navigation" class="app-navigation" aria-label="Vues principales" hidden>
+      <a id="open-explorer" class="button" href="/graph/?section=explorer"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-network"></use></svg>Explorer</a>
+      <a id="open-journal" class="button" href="/graph/?section=journal"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-book-open"></use></svg>Journal</a>
+      <a id="open-tree" class="button" href="/graph/?view=tree"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-family-tree"></use></svg>Arbre</a>
+      <a id="open-gifts" class="button" href="/graph/?section=gifts"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-gift"></use></svg>Cadeaux</a>
+    </nav>
+    <form id="logout-form" action="/graph/auth/logout" method="post" hidden><button class="quiet" type="submit">Se déconnecter</button></form>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="login" class="welcome" aria-labelledby="welcome-title" hidden>
+      <img class="welcome-symbol" src="/graph/assets/icon-192.png" width="56" height="56" alt="">
+      <h1 id="welcome-title">Personal Memory</h1>
+      <a class="button primary" href="/graph/auth/login">Se connecter</a>
+    </section>
+    <div id="loading" class="boot-state" role="status">Ouverture de votre espace…</div>
+    <section id="home" class="home" aria-labelledby="home-title" hidden>
+      <header class="home-heading">
+        <h1 id="home-title" tabindex="-1">Bienvenue dans ma mémoire virtuelle</h1>
+        <form id="home-search-form" class="home-search" role="search">
+          <input id="home-search" type="search" aria-label="Rechercher une identité" maxlength="160" placeholder="Une personne, un lieu…" autocomplete="off" enterkeyhint="search">
+          <button class="primary" type="submit">Rechercher</button>
+        </form>
+      </header>
+      <nav id="home-views" class="home-views" aria-label="Ouvrir une vue"></nav>
+      <div id="home-error" class="home-error" role="status" hidden><span id="home-error-text"></span> <button id="home-retry" class="quiet" type="button">Réessayer</button></div>
+      <div class="home-recent">
+        <section class="home-panel" aria-labelledby="home-entities-title">
+          <h2 id="home-entities-title">Dernières identités ajoutées</h2>
+          <ul id="home-recent-entities" class="home-list"></ul>
+        </section>
+        <section class="home-panel" aria-labelledby="home-memories-title">
+          <h2 id="home-memories-title">Souvenirs récents</h2>
+          <ul id="home-recent-memories" class="home-list"></ul>
+        </section>
+      </div>
+      <section id="home-quality" class="home-panel home-quality" aria-labelledby="home-quality-title" hidden>
+        <div class="home-quality-heading">
+          <h2 id="home-quality-title">À compléter</h2>
+          <a id="home-quality-all" href="/graph/?section=quality">Tout voir</a>
+        </div>
+        <ul id="home-quality-list" class="home-quality-list"></ul>
+      </section>
+      <section id="home-saved" class="home-panel" aria-labelledby="home-saved-title" hidden>
+        <h2 id="home-saved-title">Vues enregistrées</h2>
+        <ul id="home-saved-list" class="home-saved-list"></ul>
+      </section>
+    </section>
+    <div id="workspace" class="workspace" hidden>
+      <div id="workspace-bar" class="workspace-bar">
+        <nav id="saved-views" aria-label="Vues enregistrées" hidden></nav>
+        <div id="workspace-tools" class="workspace-tools"><button id="toggle-search" type="button" aria-expanded="true" aria-keyshortcuts="/" title="Rechercher (/)"><span id="toggle-search-label">Rechercher</span><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg></button><button id="toggle-detail" type="button" aria-expanded="false">Fiche</button><details class="workspace-menu"><summary>Outils</summary><div class="workspace-menu-items"><button id="new-exploration" type="button" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span id="new-exploration-label">Nouvelle exploration</span></button><button id="undo" type="button" title="Annuler la disposition" aria-label="Annuler la disposition" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg><span>Annuler la disposition</span></button><button id="reorganize" type="button">Réorganiser tout</button><button id="save-view" type="button" title="Enregistrer la vue" aria-label="Enregistrer la vue" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg><span>Enregistrer la vue</span></button><button id="quality-review" type="button">Qualité du graphe</button></div></details></div>
+        <div id="url-view-warning" class="url-view-warning" role="status" hidden><span id="url-view-warning-text"></span><button id="retry-url-view" type="button" class="quiet">Réessayer</button><button id="clear-url-filters" type="button" class="quiet">Effacer les filtres du lien</button></div>
+        <div id="view-link-fallback" class="view-link-fallback" hidden><label for="view-link-text">Lien de la vue à copier</label><input id="view-link-text" type="text" readonly><button id="close-view-link" type="button" class="quiet">Fermer</button></div>
+        <form id="save-view-form" hidden><label for="view-name">Nom de la vue</label><input id="view-name" maxlength="60" required placeholder="Famille, logements, équipement…"><button class="primary" type="submit">Enregistrer</button><button id="cancel-save" type="button">Annuler</button><span class="muted">Réglages conservés dans ce navigateur, sans texte des souvenirs.</span></form>
+      </div>
+      <aside id="search-panel" class="search-panel" aria-label="Rechercher une identité">
+        <div class="panel-heading"><h1 id="search-title">Votre graphe</h1><span class="readonly">Lecture seule</span><button id="search-close" class="quiet" type="button">Fermer</button></div>
+        <p class="intro">Un point de départ, puis les liens qui l’entourent.</p><div class="start-presets" aria-label="Points de départ"><button data-kind="person" type="button">Personnes</button><button id="preset-place" data-kind="place" type="button">Lieux</button><button id="preset-equipment" data-kind="device" type="button">Équipement</button></div>
+        <form id="search-form" role="search">
+          <label for="search">Nom ou alias</label>
+          <div class="search-field"><input id="search" name="q" type="search" maxlength="160" placeholder="Une personne, un lieu…" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="ArrowDown ArrowUp Escape"><button type="submit" aria-label="Rechercher">↵</button></div>
+          <details class="search-refinements"><summary>Filtres et tri</summary><label id="search-kind-label" for="search-kind">Type d’identité</label>
+          <select id="search-kind" name="kind"><option value="">Tous les types</option></select>
+          <label for="search-sort">Trier les résultats</label>
+          <select id="search-sort" name="sort"><option id="search-sort-auto" value="auto" selected>Par défaut · Création récente</option><option value="name">Nom · A à Z</option><option value="created-desc">Création récente</option><option value="created-asc">Création ancienne</option></select></details>
+        </form>
+        <div class="section-heading"><h2>Points de départ</h2><span id="search-count" class="muted"></span></div>
+        <p id="search-status" class="muted" role="status"></p>
+        <div id="results" class="result-list"></div>
+        <button id="search-more" class="secondary wide" hidden>Afficher d’autres identités</button>
+      </aside>
+      <section id="exploration" class="exploration" tabindex="-1" aria-label="Exploration du graphe">
+        <div class="exploration-heading"><div><h2 id="graph-title" tabindex="-1">Choisir un point de départ</h2><p id="graph-subtitle" class="muted" role="status">Recherchez une identité pour découvrir ses connexions.</p></div>
+          <div id="exploration-heading-actions" class="exploration-heading-actions">
+            <div id="view-switch" class="view-switch" role="group" aria-label="Mode d’affichage"><button id="view-graph" aria-pressed="true">Graphe</button><button id="view-list" aria-pressed="false">Liste</button></div>
+            <div id="graph-view-links" class="view-links owner-control">
+              <button type="button" class="view-links-trigger" aria-expanded="false" aria-controls="graph-view-link-actions">Liens</button>
+              <div id="graph-view-link-actions" class="view-link-actions" role="group" aria-label="Liens de la vue">
+                <button id="copy-view-link" type="button" aria-label="Copier le lien de la vue" title="Copier le lien" disabled>
+                  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                  <span>Copier le lien</span>
+                </button>
+                <button id="family-share" type="button" aria-haspopup="dialog" aria-label="Partager" title="Partager" hidden>
+                  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+                  <span>Partager</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="exploration-options"><button id="toggle-period" type="button" aria-expanded="false" aria-controls="period-panel">Toutes périodes</button><button id="toggle-filters" type="button" aria-expanded="false" aria-controls="filters">Affichage</button><button id="exploration-root" type="button" hidden>Point de départ</button></div>
+        <div id="period-panel" class="period-panel" hidden><div class="expansion-heading"><h3>Période de consultation</h3><button id="close-period" type="button">Fermer</button></div>
+        <form id="time-form" class="time-controls" aria-label="Explorer une période">
+          <label>Date ou début <input id="time-from" type="text" placeholder="AAAA, AAAA-MM ou AAAA-MM-JJ" maxlength="32" required aria-describedby="time-help"></label>
+          <label>Fin facultative <input id="time-to" type="text" placeholder="Même période si vide" maxlength="32"></label>
+          <label class="checkbox-label"><input id="time-unknown" type="checkbox" checked> Inclure les périodes non renseignées</label>
+          <div class="time-actions"><button type="submit" id="time-apply" class="secondary">Appliquer la période</button><button type="button" id="time-clear" class="quiet">Toutes périodes</button></div>
+          <p id="time-status" class="time-status" role="status">Toutes périodes</p>
+          <details class="period-help"><summary>Comment les dates sont-elles utilisées ?</summary><p id="time-help" class="detail-note">Sélection par chevauchement sur les éléments chargés, sans déduire la réalisation d’un événement. Dates partielles acceptées, fin incluse.</p></details>
+        </form>
+        </div>
+        <section id="filters" class="filters" aria-labelledby="display-title" hidden>
+          <div class="expansion-heading"><h3 id="display-title">Affichage</h3><button id="close-filters" type="button" class="quiet">Fermer</button></div>
+          <p id="display-help" class="detail-note">Cochez ce que vous souhaitez voir dans les voisinages explorés. Le point de départ reste visible.</p>
+          <div class="display-groups" aria-describedby="display-help">
+            <fieldset><legend>Types d’identités</legend><div class="display-bulk" role="group" aria-label="Sélection des types d’identités"><button id="display-kinds-all" type="button" class="quiet" aria-controls="display-kinds">Tout sélectionner</button><button id="display-kinds-none" type="button" class="quiet" aria-controls="display-kinds">Tout désélectionner</button></div><div id="display-kinds" class="display-choices"></div></fieldset>
+            <fieldset><legend>Types de relations</legend><div class="display-bulk" role="group" aria-label="Sélection des types de relations"><button id="display-relations-all" type="button" class="quiet" aria-controls="display-relations">Tout sélectionner</button><button id="display-relations-none" type="button" class="quiet" aria-controls="display-relations">Tout désélectionner</button></div><div id="display-relations" class="display-choices"></div></fieldset>
+          </div>
+          <label class="display-choice"><input id="shared-memories" type="checkbox" checked><span>Souvenirs partagés</span><small id="display-shared-count"></small></label>
+          <p class="detail-note">Les souvenirs partagés relient les identités citées dans un même souvenir.</p>
+          <section class="display-property-settings" aria-labelledby="display-properties-title">
+            <h3 id="display-properties-title">Propriétés des liens</h3>
+            <p id="display-properties-help" class="detail-note">Choisissez les propriétés à afficher pour chaque type de relation. Chacune apparaît sur sa propre ligne dès que le nom du lien est visible, sans clic. Vos choix sont mémorisés dans ce navigateur.</p>
+            <label for="display-property-type">Type de relation</label>
+            <select id="display-property-type" aria-describedby="display-properties-help"></select>
+            <div id="display-edge-properties" class="display-property-choices" role="group" aria-label="Propriétés à afficher" aria-describedby="display-properties-status"></div>
+            <p id="display-properties-status" class="detail-note" role="status"></p>
+          </section>
+          <section class="display-property-settings" aria-labelledby="property-filters-title">
+            <h3 id="property-filters-title">Filtrer les relations</h3>
+            <label for="relation-direction">Sens depuis les identités développées</label>
+            <select id="relation-direction"><option value="both">Entrantes et sortantes</option><option value="out">Sortantes</option><option value="in">Entrantes</option></select>
+            <div id="active-property-filters" class="active-property-filters"></div>
+            <div class="property-filter-fields">
+              <label>Relation <select id="property-filter-type"></select></label>
+              <label>Propriété <select id="property-filter-name"></select></label>
+              <label>Comparaison <select id="property-filter-op"><option value="eq">Égale à</option><option value="ne">Différente de</option><option value="lt">Inférieure à</option><option value="lte">Inférieure ou égale à</option><option value="gt">Supérieure à</option><option value="gte">Supérieure ou égale à</option></select></label>
+              <label>Valeur <input id="property-filter-value" type="text" maxlength="1024" placeholder="Valeur exacte"></label>
+            </div>
+            <button id="add-property-filter" type="button" class="secondary">Ajouter ce filtre</button>
+            <p class="detail-note">Les comparaisons d’un même type se cumulent. Une propriété absente ne correspond pas. Les fiches conservent toutes leurs informations.</p>
+          </section>
+          <button id="reset-filters" type="button" class="quiet">Tout afficher</button>
+          <p id="display-status" class="detail-note" role="status"></p>
+        </section>
+        <div id="graph-empty" class="graph-empty"><span aria-hidden="true">◎</span><h3>Chaque exploration commence quelque part.</h3><p>Recherchez puis choisissez une identité. Ses relations et ses souvenirs partagés apparaîtront ici.</p></div>
+        <section id="graph-categories" class="graph-categories" aria-label="Vue par catégories" hidden>
+          <div class="graph-category-map">
+            <div class="graph-category-origin"><button id="graph-category-root" class="secondary" type="button"></button></div>
+            <ul id="graph-category-list" class="graph-category-list" aria-label="Catégories d’identités"></ul>
+            <p id="graph-category-empty" class="empty-copy" hidden>Aucune catégorie ne correspond aux choix d’affichage.</p>
+            <button id="graph-category-all" class="quiet" type="button"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-network"></use></svg>Afficher le réseau complet</button>
+          </div>
+        </section>
+        <div id="graph-category-toolbar" class="graph-category-toolbar" hidden>
+          <button id="graph-category-back" class="secondary" type="button"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-left"></use></svg>Par catégories</button>
+          <strong id="graph-category-title" tabindex="-1"></strong>
+          <button id="graph-category-relations" class="secondary" type="button" aria-label="Parcourir les relations" hidden><span class="category-relations-label">Parcourir les relations</span><span class="category-relations-compact" aria-hidden="true">Relations</span></button>
+        </div>
+        <div id="graph-stage" class="graph-stage" hidden><div class="graph-frame"><svg id="graph" viewBox="0 0 900 640" aria-label="Graphe interactif des identités" role="group"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"></path></marker></defs><g id="graph-world"></g></svg></div><div class="graph-controls"><div class="canvas-tools" role="group" aria-label="Vue du graphe"><button id="zoom-in" aria-label="Agrandir">+</button><button id="zoom-out" aria-label="Réduire">−</button><button id="zoom-focus">Centrer la sélection</button><button id="zoom-reset">Cadrer</button></div><button id="graph-read-list" class="quiet" type="button">Lire la liste</button><p class="canvas-hint">Glisser pour déplacer · Molette ou pincement pour zoomer</p></div></div>
+        <div id="graph-list" class="graph-list" hidden></div>
+        <section id="family-tree" class="family-tree" aria-label="Arbre généalogique" hidden>
+          <div id="family-topbar" class="family-topbar">
+            <details id="family-options" class="family-options">
+              <summary aria-label="Réglages de l’arbre" title="Réglages de l’arbre">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+              </summary>
+              <div class="family-options-content">
+                <div class="family-options-heading"><strong>Réglages de l’arbre</strong><button id="family-options-close" type="button" class="quiet">Fermer</button></div>
+                <div id="family-view-actions" class="family-view-actions" hidden></div>
+                <details id="family-card-fields" class="family-card-fields" open>
+                  <summary>Affichage des cartes</summary>
+                  <div class="family-option-fields">
+                    <label class="family-option-row family-option-select">Densité
+                      <select id="family-card-density">
+                        <option value="standard">Standard</option>
+                        <option value="compact">Compacte</option>
+                      </select>
+                    </label>
+                    <label class="family-option-row family-option-select">Naissance
+                      <select id="family-card-birth">
+                        <option value="recorded">Date enregistrée</option>
+                        <option value="year">Année seule</option>
+                        <option value="hidden">Masquer</option>
+                      </select>
+                    </label>
+                    <label class="family-option-row family-option-select">Décès
+                      <select id="family-card-death">
+                        <option value="recorded">Date enregistrée</option>
+                        <option value="year">Année seule</option>
+                        <option value="hidden">Masquer</option>
+                      </select>
+                    </label>
+                    <label class="family-option-row">Lieu de naissance <input id="family-card-birthPlace" type="checkbox"></label>
+                    <label class="family-option-row">Lieu de décès <input id="family-card-deathPlace" type="checkbox"></label>
+                    <label class="family-option-row">Nom de naissance <input id="family-card-birthName" type="checkbox" checked></label>
+                    <label class="family-option-row">Prénoms supplémentaires <input id="family-card-otherGiven" type="checkbox" checked></label>
+                    <label class="family-option-row">Couleurs des cartes <input id="family-colors" type="checkbox" checked></label>
+                  </div>
+                </details>
+                <section id="family-options-actions" class="family-options-actions" aria-labelledby="family-options-actions-title">
+                  <h3 id="family-options-actions-title">Arbre</h3>
+                  <label class="family-option-row family-option-select">Générations à l’ouverture
+                    <select id="family-generations">
+                      <option value="1">1 génération</option>
+                      <option value="2" selected>2 générations</option>
+                      <option value="3">3 générations</option>
+                    </select>
+                  </label>
+                  <label class="family-option-row">Afficher toutes les unions <input id="family-all-unions" type="checkbox"></label>
+                </section>
+              </div>
+            </details>
+            <div class="family-export-actions">
+              <button id="family-export-toggle" type="button" aria-label="Autres actions de l’arbre" aria-expanded="false" aria-controls="family-output-menu"><span aria-hidden="true">⋯</span></button>
+              <div id="family-output-menu">
+                <button id="family-export" type="button" aria-label="Exporter en PDF" title="Exporter en PDF" disabled>
+                  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+                  <span id="family-export-label">Exporter en PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="family-status" class="family-status" role="status" aria-live="polite"></div>
+          <div id="family-viewport" class="family-viewport" tabindex="0" aria-label="Arbre par générations. Faites défiler pour explorer les branches."><div id="family-canvas" class="family-canvas"></div></div>
+          <div id="family-navigation" class="family-navigation" role="group" aria-label="Parcourir l’arbre">
+            <button id="family-home" type="button" aria-label="Point de départ" title="Point de départ"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-focus"></use></svg></button>
+            <button id="family-overview" type="button" aria-label="Vue d’ensemble" title="Vue d’ensemble" disabled><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-waypoints"></use></svg></button>
+            <div id="family-branch-actions" class="family-branch-actions" role="group" aria-label="Branches de l’arbre" hidden>
+              <button id="family-expand-all" type="button" aria-label="Déployer tous les ascendants" title="Déployer tous les ascendants" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 9 5-5 5 5M7 15l5 5 5-5"/></svg></button>
+              <button id="family-collapse-all" type="button" aria-label="Réduire l’arbre" title="Réduire l’arbre" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 4 5 5 5-5M7 20l5-5 5 5"/></svg></button>
+            </div>
+            <div class="family-zoom" role="group" aria-label="Zoom de l’arbre"><button id="family-zoom-out" aria-label="Diminuer le zoom de l’arbre">−</button><button id="family-zoom-reset" type="button" disabled aria-label="Rétablir le zoom de l’arbre à 100 %" title="Rétablir le zoom à 100 %"><span id="family-zoom-level">100 %</span></button><button id="family-zoom-in" aria-label="Agrandir l’arbre">+</button></div>
+          </div>
+        </section>
+        <div id="graph-footer" class="graph-footer" hidden><div class="legend"><span><i class="solid-line"></i>Relation explicite →</span><span><i class="dashed-line"></i>Souvenir partagé</span></div><p id="graph-count" class="muted"></p><p id="budget-message" class="budget-message" hidden></p></div>
+      </section>
+      <section id="selection-preview" class="selection-preview" aria-label="Identité sélectionnée" hidden></section>
+      <aside id="detail" class="detail-panel" aria-label="Fiche de l’identité" hidden><div class="detail-placeholder"><h2>Les informations, à leur source.</h2><p>Sélectionnez une identité dans le graphe ou la liste pour lire ses attributs, ses souvenirs et leurs périodes.</p></div></aside>
+    </div>
+    <section id="journal" class="journal" aria-label="Journal des souvenirs" hidden>
+      <aside id="journal-navigation" class="journal-navigation" aria-label="Naviguer dans les dates">
+        <div class="journal-sidebar-heading"><h2>Parcourir le temps</h2><button id="journal-close-calendar" type="button" class="quiet">Fermer</button></div>
+        <label for="journal-year">Année</label><select id="journal-year"></select>
+        <div class="journal-calendar-heading"><button id="journal-prev-month" type="button" aria-label="Mois précédent"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-left"></use></svg></button><h3 id="journal-month-heading" aria-live="polite"></h3><button id="journal-next-month" type="button" aria-label="Mois suivant"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-right"></use></svg></button></div>
+        <button id="journal-last-month" type="button" class="secondary" hidden>Aller au mois du dernier souvenir</button>
+        <div id="journal-calendar" class="journal-calendar"></div>
+        <p class="journal-calendar-help muted">Un point indique les jours avec des souvenirs. Choisissez un jour pour le rejoindre.</p>
+        <nav id="journal-months" class="journal-months" aria-label="Mois contenant des souvenirs"></nav>
+        <button id="journal-all" class="quiet" type="button">Tous les souvenirs datés</button>
+        <button id="journal-undated" class="quiet" type="button">Sans date</button>
+      </aside>
+      <div class="journal-main">
+        <div class="journal-title"><div><h1 tabindex="-1" id="journal-title">Journal</h1><p class="muted">Tous les souvenirs, au fil du temps.</p></div><div class="journal-actions"><button id="journal-add" type="button" class="primary" aria-label="Ajouter un souvenir" hidden><span class="journal-add-label">Ajouter un souvenir</span><span class="journal-add-compact" aria-hidden="true">Ajouter</span></button><button id="journal-toggle-calendar" type="button" aria-expanded="false" aria-controls="journal-navigation"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-calendar-days"></use></svg>Calendrier</button><button id="journal-refresh" type="button" aria-label="Actualiser" title="Actualiser"><span class="journal-refresh-label">Actualiser</span><svg class="ui-icon journal-refresh-icon" aria-hidden="true" focusable="false"><use href="#icon-refresh-cw"></use></svg></button></div></div>
+        <form id="journal-filters" class="journal-filters" role="search" aria-label="Filtrer les souvenirs">
+          <label class="journal-search" for="journal-query">Rechercher dans les souvenirs<input id="journal-query" type="search" maxlength="160" placeholder="Un mot, un souvenir…" autocomplete="off"></label>
+          <details id="journal-advanced" class="journal-advanced"><summary id="journal-advanced-label">Filtres</summary><div class="journal-advanced-fields">
+          <details id="journal-person-picker" class="journal-person-picker"><summary id="journal-person-label">Toutes les personnes</summary><div class="journal-person-search"><label for="journal-person-query">Nom ou début de nom<input id="journal-person-query" type="search" maxlength="160" autocomplete="off" placeholder="Rechercher une personne…"></label><button id="journal-person-clear" type="button" class="quiet">Toutes les personnes</button><p id="journal-person-status" class="muted" role="status"></p><div id="journal-people" class="journal-people"></div><button id="journal-people-more" type="button" hidden>Autres personnes</button></div></details>
+          <details id="journal-tag-picker" class="journal-person-picker"><summary id="journal-tag-label">Tous les tags</summary><div class="journal-person-search"><label for="journal-tag-query">Rechercher un tag<input id="journal-tag-query" type="search" maxlength="120" autocomplete="off"></label><button id="journal-tag-clear" type="button" class="quiet">Tous les tags</button><div id="journal-tag-results" class="picker-results tag-results" aria-live="polite"></div></div></details>
+          <label for="journal-kind">Nature<select id="journal-kind"><option value="">Toutes les natures</option><option value="fact">Faits</option><option value="event">Événements</option><option value="decision">Décisions</option></select></label>
+          <details id="journal-range" class="journal-range"><summary>Période</summary><div class="journal-range-fields"><label for="journal-from">Du<input id="journal-from" type="text" maxlength="10" placeholder="AAAA, AAAA-MM ou AAAA-MM-JJ" aria-describedby="journal-range-error"></label><label for="journal-to">Au<input id="journal-to" type="text" maxlength="10" placeholder="Fin facultative" aria-describedby="journal-range-error"></label><button id="journal-apply-range" type="button">Appliquer</button><p id="journal-range-error" role="alert"></p><p class="muted">Dates du souvenir ; les souvenirs sans date sont exclus d’une période.</p></div></details>
+          </div></details>
+        </form>
+        <div id="journal-filter-summary" class="journal-filter-summary" hidden><div id="journal-filter-values"></div><button id="journal-reset-filters" type="button" class="quiet">Effacer les filtres</button></div>
+        <div class="journal-context"><h2 id="journal-period-heading">Tous les souvenirs datés</h2><p id="journal-status" class="muted" role="status" aria-live="polite"></p></div>
+        <section id="journal-create" aria-label="Ajouter un souvenir" hidden></section>
+        <button id="journal-newer" type="button" class="journal-pagination" hidden>Souvenirs plus récents</button>
+        <div id="journal-entries" class="journal-entries" aria-busy="false"></div>
+        <button id="journal-older" type="button" class="journal-pagination" hidden>Souvenirs plus anciens</button>
+      </div>
+    </section>
+    <dialog id="journal-delete-dialog" class="journal-delete-dialog" aria-labelledby="journal-delete-title" aria-describedby="journal-delete-description"><form method="dialog"><h2 id="journal-delete-title">Supprimer ce souvenir ?</h2><p id="journal-delete-description">Le souvenir et son historique seront supprimés définitivement.</p><blockquote id="journal-delete-excerpt"></blockquote><div class="journal-delete-actions"><button value="cancel" autofocus>Annuler</button><button class="danger" value="delete">Supprimer définitivement</button></div></form></dialog>
+    <section id="quality" class="quality-view" aria-labelledby="quality-title" hidden>
+      <header class="quality-heading">
+        <h1 id="quality-title" tabindex="-1">Qualité du graphe</h1>
+        <p class="muted">Analyse de toute la base, toutes périodes. Un signal n’est pas forcément une erreur, et rien n’est modifié automatiquement.</p>
+      </header>
+      <div class="quality-layout">
+        <nav id="quality-categories" class="quality-categories" aria-label="Signaux à examiner"></nav>
+        <section class="quality-results" aria-labelledby="quality-list-title">
+          <h2 id="quality-list-title" tabindex="-1"></h2>
+          <p id="quality-explanation"></p>
+          <p id="quality-action" class="muted" hidden></p>
+          <p id="quality-status" class="quality-status" role="status"></p>
+          <ul id="quality-list" class="quality-list" aria-labelledby="quality-list-title"></ul>
+          <button id="quality-more" type="button" hidden>Charger la suite</button>
+        </section>
+      </div>
+    </section>
+    <section id="gifts" class="gift-view" aria-labelledby="gift-title" hidden>
+      <header class="gift-heading">
+        <h1 id="gift-title" tabindex="-1">Cadeaux</h1>
+        <div class="gift-heading-actions">
+          <div id="gift-view-links" class="view-links owner-control">
+            <button type="button" class="view-links-trigger" aria-expanded="false" aria-controls="gift-view-link-actions">Liens</button>
+            <div id="gift-view-link-actions" class="view-link-actions" role="group" aria-label="Liens de la vue">
+              <button id="gift-copy" type="button" disabled>Copier le lien</button>
+              <button id="gift-share" type="button" aria-haspopup="dialog">Partager</button>
+            </div>
+          </div>
+          <button id="gift-add" class="primary" type="button" hidden>Ajouter un cadeau</button>
+        </div>
+      </header>
+      <p id="gift-applied" class="gift-applied" hidden></p>
+      <div class="gift-view-options">
+        <button id="gift-filter-toggle" type="button" aria-expanded="true" aria-controls="gift-filters">Filtres</button>
+        <details id="gift-display" class="gift-display" hidden>
+          <summary>Champs affichés</summary>
+          <div id="gift-display-options" class="gift-display-options" role="group" aria-label="Champs affichés sur les cadeaux"></div>
+        </details>
+      </div>
+      <form id="gift-filters" class="gift-filters" method="get" action="/graph/">
+        <input type="hidden" name="section" value="gifts">
+        <div class="gift-identity-filter"><div id="gift-donor-search" class="gift-identity-search"></div><ul id="gift-selected-donors" class="gift-selected-identities" aria-label="Donateurs sélectionnés" hidden></ul></div>
+        <div class="gift-identity-filter"><div id="gift-recipient-search" class="gift-identity-search"></div><ul id="gift-selected-recipients" class="gift-selected-identities" aria-label="Destinataires sélectionnés" hidden></ul></div>
+        <label for="gift-occasion">Occasion<input id="gift-occasion" name="occasion" type="text" maxlength="160" required></label>
+        <label for="gift-year">Année<input id="gift-year" name="year" type="number" min="1" max="9999" step="1" required></label>
+        <div class="gift-filter-actions">
+          <details id="gift-exclusions" hidden>
+            <summary>Destinataires à exclure <span id="gift-exclusion-count"></span></summary>
+            <div id="gift-recipient-options" class="gift-recipient-options" role="group" aria-label="Destinataires à exclure"></div>
+          </details>
+          <button type="submit" class="primary">Appliquer</button>
+        </div>
+      </form>
+      <p id="gift-unapplied" class="gift-unapplied" role="status" hidden>Filtres modifiés. Utilisez « Appliquer » avant de copier le lien.</p>
+      <label id="gift-copy-fallback" class="gift-copy-fallback" hidden>Lien à copier<input id="gift-link" type="text" readonly></label>
+      <div id="gift-status-filter" class="gift-status-filter" role="group" aria-label="Filtrer par statut" hidden></div>
+      <p id="gift-status" class="gift-status" role="status"></p>
+      <button id="gift-retry" type="button" hidden>Réessayer</button>
+      <ol id="gift-diagram" class="gift-diagram" aria-label="Schéma des cadeaux" aria-busy="false"></ol>
+    </section>
+    <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-dialog-title">
+      <header class="share-heading"><h2 id="share-dialog-title">Partage privé</h2><button id="share-close" type="button" class="quiet" autofocus>Fermer</button></header>
+      <p id="share-hint" hidden></p>
+      <fieldset id="share-summary" class="share-summary" hidden>
+        <legend>Périmètre du partage</legend>
+        <p id="share-summary-text" role="status"></p>
+      </fieldset>
+      <div class="share-actions"><a id="share-preview" class="button" target="_blank" rel="noopener noreferrer" hidden>Aperçu invité</a><button id="share-create" class="primary" type="button" hidden>Créer le lien privé</button></div>
+      <div id="share-result" class="share-result" hidden>
+        <label for="share-url">Lien privé</label>
+        <div class="share-actions"><input id="share-url" type="text" readonly><button id="share-copy" type="button">Copier</button></div>
+        <p class="muted">Vous pourrez aussi le recopier depuis les liens actifs.</p>
+      </div>
+      <h3>Liens actifs</h3>
+      <p id="share-empty" class="muted" hidden>Aucun lien actif.</p>
+      <ul id="share-links" class="share-links"></ul>
+      <p id="share-list-status" class="muted" role="status"></p>
+      <button id="share-list-retry" type="button" class="quiet" hidden>Actualiser la liste</button>
+      <p id="share-management-status" role="status"></p>
+    </dialog>
+    <dialog id="shared-person" class="share-dialog" aria-labelledby="shared-person-name">
+      <header class="share-heading">
+        <h2 id="shared-person-name" tabindex="-1"></h2>
+        <form method="dialog"><button type="submit" class="quiet">Fermer</button></form>
+      </header>
+      <div id="shared-person-details"></div>
+      <div id="shared-person-relatives" class="shared-person-relatives"></div>
+      <button id="shared-person-tree" type="button" class="secondary" hidden>Voir sa branche dans l’arbre</button>
+      <button id="shared-person-start" type="button" class="quiet" hidden>Revenir à la personne source</button>
+    </dialog>
+    <dialog id="gift-editor" class="gift-editor"></dialog>
+    <dialog id="fact-editor" class="gift-editor"></dialog>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  </main>
+  <noscript><p class="boot-state">Activez JavaScript pour explorer le graphe.</p></noscript>
+</body>
+</html>

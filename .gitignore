@@ -1,0 +1,14 @@
+.env
+secrets/
+backups/
+*.dump
+*.age
+/memory
+/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+node_modules/
+test-results/
+playwright-report/
+.e2e/

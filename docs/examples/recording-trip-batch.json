@@ -1,0 +1,27 @@
+{
+  "source": {
+    "original_text": "Exemple fictif : Paul fictif a voyagé à Lisbonne du 10 au 12 octobre 2026 inclus."
+  },
+  "changes": [
+    {
+      "action": "create_entity",
+      "ref": "traveler",
+      "kind": "person",
+      "name": "Paul fictif"
+    },
+    {
+      "action": "create_memory",
+      "kind": "event",
+      "memory": {
+        "text": "Exemple fictif : Paul fictif a voyagé à Lisbonne du 10 au 12 octobre 2026 inclus.",
+        "occurred_at": "2026-10-10",
+        "entities": [
+          {
+            "id": "$traveler",
+            "role": "participant"
+          }
+        ]
+      }
+    }
+  ]
+}

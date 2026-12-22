@@ -1,0 +1,53 @@
+{
+  "entities": [
+    {
+      "ref": "paul",
+      "name": "Paul Démo"
+    }
+  ],
+  "queries": [
+    {
+      "key": "best_known",
+      "match": [
+        {
+          "types": [
+            "swim_seconds"
+          ],
+          "subject": "$paul"
+        }
+      ],
+      "aggregate": "min",
+      "group_by": [
+        "context"
+      ]
+    },
+    {
+      "key": "subscription",
+      "match": [
+        {
+          "types": [
+            "price_eur",
+            "billing_period",
+            "download_mbps",
+            "upload_mbps"
+          ],
+          "subject": "?subscription"
+        },
+        {
+          "types": [
+            "HOLDS_SUBSCRIPTION"
+          ],
+          "subject": "$paul",
+          "object": "?subscription"
+        }
+      ]
+    },
+    {
+      "key": "outage",
+      "memory": {
+        "entity": "$paul",
+        "text": "coupure"
+      }
+    }
+  ]
+}

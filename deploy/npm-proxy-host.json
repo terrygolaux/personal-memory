@@ -1,0 +1,13 @@
+{
+  "domain_names": ["memory.example.org"],
+  "forward_scheme": "http",
+  "forward_host": "personal-memory-mcp",
+  "forward_port": 3000,
+  "caching_enabled": false,
+  "block_exploits": true,
+  "allow_websocket_upgrade": false,
+  "access_list_id": 0,
+  "ssl_forced": true,
+  "http2_support": true,
+  "advanced_config": "proxy_buffering off;\nproxy_read_timeout 35s;\nproxy_send_timeout 35s;\nclient_max_body_size 32k;"
+}

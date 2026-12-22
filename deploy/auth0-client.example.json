@@ -1,0 +1,10 @@
+{
+  "name": "Personal Memory — ChatGPT",
+  "app_type": "regular_web",
+  "is_first_party": false,
+  "oidc_conformant": true,
+  "token_endpoint_auth_method": "client_secret_post",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "callbacks": ["https://chatgpt.com/connector_platform_oauth_redirect"],
+  "jwt_configuration": {"alg": "RS256"}
+}

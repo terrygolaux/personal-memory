@@ -1,0 +1,20 @@
+# Local development only. Automated SQLite tests need no running container.
+name: personal-memory-dev
+services:
+  mcp:
+    build: .
+    image: personal-memory:dev
+    environment:
+      MEMORY_STORE: sqlite
+      MEMORY_MCP_CATALOG: ${MEMORY_MCP_CATALOG:-domain-v1}
+      MEMORY_DB_PATH: /data/memory.sqlite
+      MEMORY_MCP_RESOURCE_URL: https://memory.test/mcp
+      MEMORY_OAUTH_ISSUER: ${MEMORY_OAUTH_ISSUER:-https://issuer.test/}
+      MEMORY_ALLOWED_SUBJECT: ${MEMORY_ALLOWED_SUBJECT:-dev-owner}
+    ports: ["127.0.0.1:13000:3000"]
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    volumes: [test_data:/data]
+volumes:
+  test_data:
