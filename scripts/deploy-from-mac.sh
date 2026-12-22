@@ -111,7 +111,7 @@ printf 'Image publiée : %s\nRéférence immuable : %s\n' "$image" "$immutable"
 if [[ "$mode" == update ]]; then
   previous=$(cat "$work/previous-container")
   nas_args=''
-  for pair in "--nas-mount ${NAS_MOUNT:-}" "--nas-source ${NAS_SOURCE:-}" "--nas-dir ${NAS_DIR:-}"; do
+  for pair in "--nas-mount ${NAS_MOUNT:-}" "--nas-source ${NAS_SOURCE:-}" "--nas-dir ${NAS_RELEASE_DIR:-}"; do
     value=${pair#* }
     [[ -z "$value" ]] && continue
     [[ "$value" =~ ^[a-zA-Z0-9_./:-]+$ ]] || { echo 'Valeur NAS invalide.' >&2; exit 2; }

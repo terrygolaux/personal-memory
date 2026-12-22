@@ -610,7 +610,7 @@ def arguments(argv=None):
     parser.add_argument('--deploy-dir', type=Path, default=Path.home() / 'personal-memory')
     parser.add_argument('--nas-mount', type=Path, default=Path(os.environ.get('NAS_MOUNT', '/mnt/nas')))
     parser.add_argument('--nas-source', default=os.environ.get('NAS_SOURCE', '//nas.local/backups'))
-    parser.add_argument('--nas-dir', type=Path, default=Path(os.environ.get('NAS_DIR', '/mnt/nas/personal-memory/releases')))
+    parser.add_argument('--nas-dir', type=Path, default=Path(os.environ.get('NAS_RELEASE_DIR', '/mnt/nas/personal-memory/releases')))
     parser.add_argument('--age-recipient-file', type=Path, help='Défaut : <deploy-dir>/ops/age-recipient.txt.')
     parser.add_argument('--image-tag', help='Tag personnel unique personal-memory:<tag> ; construction seulement.')
     parser.add_argument('--timeout', type=int, default=180, help='Délai de santé de la copie isolée en secondes.')

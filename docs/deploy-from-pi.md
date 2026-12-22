@@ -11,7 +11,7 @@ export IMAGE_REPOSITORY=ghcr.io/mon-compte/personal-memory
 ./scripts/deploy-from-mac.sh --dry-run
 ```
 
-Autres variables : `REMOTE_HOST` (défaut `raspberrypi`), `REMOTE_DIR` (défaut `/opt/personal-memory`), `NAS_MOUNT`, `NAS_SOURCE`, `NAS_DIR` et `AGE_IDENTITY_FILE`. `scripts/restore-drill.sh` et `scripts/icloud-pull.sh` documentent leurs variables en tête de fichier.
+Autres variables : `REMOTE_HOST` (défaut `raspberrypi`), `REMOTE_DIR` (défaut `/opt/personal-memory`), `NAS_MOUNT`, `NAS_SOURCE`, `NAS_RELEASE_DIR` et `AGE_IDENTITY_FILE`. `scripts/restore-drill.sh` et `scripts/icloud-pull.sh` documentent leurs variables en tête de fichier.
 
 ## Construire sur le Pi
 
@@ -47,7 +47,7 @@ L’activation réutilise l’image déjà construite et vérifie ses empreintes
 | `--deploy-dir CHEMIN` | `~/personal-memory` ; contient `.env`, `compose.yaml`, `backups/` et les verrous. |
 | `--nas-mount CHEMIN` | `NAS_MOUNT`, sinon `/mnt/nas` ; montage CIFS vérifié avant utilisation. |
 | `--nas-source SOURCE` | `NAS_SOURCE`, sinon `//nas.local/backups` ; partage CIFS attendu exactement. |
-| `--nas-dir CHEMIN` | `NAS_DIR`, sinon `/mnt/nas/personal-memory/releases` ; doit rester dans le montage vérifié. |
+| `--nas-dir CHEMIN` | `NAS_RELEASE_DIR`, sinon `/mnt/nas/personal-memory/releases` ; doit rester dans le montage vérifié. |
 | `--age-recipient-file FICHIER` | `<deploy-dir>/ops/age-recipient.txt` ; destinataire public age. |
 | `--image-tag TAG` | Automatique : `personal-memory:<version>-<commit>-<date>-<id>` ; un tag existant est refusé. Construction seulement. |
 | `--timeout SECONDES` | 180 ; attente de santé de la copie isolée. L’updater conserve ses propres délais de santé et de retour arrière. |
