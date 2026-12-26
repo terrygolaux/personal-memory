@@ -23,7 +23,7 @@ func schemaObject(v any) map[string]any {
 	if err = json.Unmarshal(raw, &out); err != nil {
 		panic(err)
 	}
-	constrainAssertionPropertySchemas(out, reflect.TypeOf(v).Name())
+	constrainSchema(reflect.TypeOf(v), out, constrainAssertionProperties)
 	return out
 }
 func batchInputSchema() any {

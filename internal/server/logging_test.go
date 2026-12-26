@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -16,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	sqlite3 "github.com/mattn/go-sqlite3"
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -409,5 +411,32 @@ func TestLoggingProfilesBoundUntrustedValues(t *testing.T) {
 	}
 	if safeCode(logPrivate) != "INTERNAL" || errorCause(errors.New(logPrivate)) != "internal" {
 		t.Fatal("untrusted errors escaped classification")
+	}
+}
+
+func TestLogFailureClassifiesErrorsWithoutTheirText(t *testing.T) {
+	var app error = &memory.Error{Code: "NOT_FOUND", Message: logPrivate}
+	for want, err := range map[string]error{
+		"none":              nil,
+		"deadline_exceeded": fmt.Errorf("%s: %w", logPrivate, context.DeadlineExceeded),
+		"canceled":          fmt.Errorf("%s: %w", logPrivate, context.Canceled),
+		"sqlite_busy":       fmt.Errorf("%s: %w", logPrivate, sqlite3.Error{Code: sqlite3.ErrBusy}),
+		"sqlite_locked":     sqlite3.Error{Code: sqlite3.ErrLocked},
+		"sqlite_constraint": sqlite3.Error{Code: sqlite3.ErrConstraint},
+		"sqlite_corrupt":    sqlite3.Error{Code: sqlite3.ErrNotADB},
+		"sqlite_io":         sqlite3.Error{Code: sqlite3.ErrIoErr},
+		"sqlite_full":       sqlite3.Error{Code: sqlite3.ErrFull},
+		"sqlite_readonly":   sqlite3.Error{Code: sqlite3.ErrReadonly},
+		"sqlite_other":      sqlite3.Error{Code: sqlite3.ErrMisuse},
+		"application":       app,
+		"network":           &net.OpError{Op: "dial", Err: errors.New(logPrivate)},
+		"network_timeout":   &net.DNSError{Err: logPrivate, IsTimeout: true},
+		"internal":          errors.New(logPrivate),
+	} {
+		logs := &bytes.Buffer{}
+		LogFailure(slog.New(slog.NewJSONHandler(logs, nil)), "startup_failed", err)
+		if !strings.Contains(logs.String(), `"cause":"`+want+`"`) || strings.Contains(logs.String(), logPrivate) {
+			t.Errorf("%s: %s", want, logs)
+		}
 	}
 }

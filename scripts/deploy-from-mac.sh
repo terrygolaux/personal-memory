@@ -31,9 +31,14 @@ if [[ "$mode" == dry ]]; then
   exit 0
 fi
 [[ "$(uname -s)" == Darwin ]] || { echo 'Construire depuis le Mac ; ce script refuse une construction sur le Pi.' >&2; exit 1; }
+if [[ "$mode" == update ]]; then
+  # Public key only: the private recovery key stays in 1Password (see restore-drill.sh).
+  recipient=${AGE_RECIPIENT:?Définir AGE_RECIPIENT, la clé publique age des sauvegardes (age1…)}
+  [[ "$recipient" =~ ^age1[a-z0-9]+$ ]] || { echo 'AGE_RECIPIENT doit être une clé publique age (age1…).' >&2; exit 2; }
+fi
 commands=(docker python3 gitleaks trivy npm go)
 case "$mode" in
-  update) commands+=(ssh age-keygen) ;;
+  update) commands+=(ssh) ;;
   prepare) commands+=(ssh scp) ;;
 esac
 for command in "${commands[@]}"; do
@@ -63,8 +68,6 @@ snapshot="$work/source"
 mkdir "$snapshot"
 git -C "$source_dir" archive "$revision" | tar -xf - -C "$snapshot"
 if [[ "$mode" == update ]]; then
-  recipient=$(age-keygen -y "${AGE_IDENTITY_FILE:-$HOME/Documents/personal-memory-backups/recovery.agekey}")
-  [[ "$recipient" =~ ^age1[a-z0-9]+$ ]] || { echo 'Clé de reprise age invalide.' >&2; exit 1; }
   ssh_args=(-o BatchMode=yes -o ConnectTimeout=8 "$remote_host")
   handoff="$work/handoff"
   mkdir "$handoff"

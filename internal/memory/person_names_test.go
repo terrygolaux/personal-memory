@@ -310,8 +310,6 @@ func assertPersonDatabase(t *testing.T, s *SQLite) {
 	}
 }
 
-// Opt-in replay against a private snapshot. The original is opened read-only;
-// all writes happen on an explicit backup in the test's private directory.
 func TestPersonComponentsAreNotCopiedIntoMemoryLinks(t *testing.T) {
 	s := sqliteTestStore(t, filepath.Join(t.TempDir(), "links.sqlite"))
 	ctx := context.Background()

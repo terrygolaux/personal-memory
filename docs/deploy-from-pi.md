@@ -11,7 +11,7 @@ export IMAGE_REPOSITORY=ghcr.io/mon-compte/personal-memory
 ./scripts/deploy-from-mac.sh --dry-run
 ```
 
-Autres variables : `REMOTE_HOST` (défaut `raspberrypi`), `REMOTE_DIR` (défaut `/opt/personal-memory`), `NAS_MOUNT`, `NAS_SOURCE`, `NAS_RELEASE_DIR` et `AGE_IDENTITY_FILE`. `scripts/restore-drill.sh` et `scripts/icloud-pull.sh` documentent leurs variables en tête de fichier.
+Autres variables : `REMOTE_HOST` (défaut `raspberrypi`), `REMOTE_DIR` (défaut `/opt/personal-memory`), `NAS_MOUNT`, `NAS_SOURCE` et `NAS_RELEASE_DIR`. Une livraison complète exige aussi `AGE_RECIPIENT`, la clé **publique** age des sauvegardes, identique à `ops/age-recipient.txt` sur le Pi ; la clé privée n’est pas nécessaire pour déployer. `scripts/restore-drill.sh` et `scripts/icloud-pull.sh` documentent leurs variables en tête de fichier.
 
 ## Construire sur le Pi
 
