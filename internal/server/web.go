@@ -219,7 +219,7 @@ func (b *graphWeb) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // The production and local development handlers share this allowlist.
 func graphAssetType(path string) (string, bool) {
 	switch path {
-	case "assets/app.js", "assets/share-view.js", "assets/journal.js", "assets/gift-view.js", "assets/home-view.js", "assets/quality-view.js", "assets/graph-url.js", "assets/graph-layout.js", "assets/graph-state.js", "assets/graph-api.js", "assets/graph-editor.js", "assets/family-model.js", "assets/family-view.js", "assets/family-pdf.js", "assets/vendor/jspdf-4.2.1.umd.min.js":
+	case "assets/app.js", "assets/theme.js", "assets/share-view.js", "assets/journal.js", "assets/gift-view.js", "assets/home-view.js", "assets/quality-view.js", "assets/graph-url.js", "assets/graph-layout.js", "assets/graph-state.js", "assets/graph-api.js", "assets/graph-editor.js", "assets/family-model.js", "assets/family-view.js", "assets/family-pdf.js", "assets/vendor/jspdf-4.2.1.umd.min.js":
 		return "text/javascript; charset=utf-8", true
 	case "assets/vendor/DejaVuSans.ttf":
 		return "font/ttf", true

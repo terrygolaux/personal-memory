@@ -1,9 +1,10 @@
 # Modules de l’interface JavaScript
 
-L’interface reste en JavaScript natif, sans compilation ni nouveau framework. Les scripts différés sont chargés dans l’ordre déclaré par `internal/server/web/index.html`. Chaque module propose les mêmes fonctions dans le navigateur et via CommonJS pour les tests Node.
+L’interface reste en JavaScript natif, sans compilation ni nouveau framework. Hormis `theme.js`, exécuté dès l’en-tête, les scripts sont différés et sont chargés dans l’ordre déclaré par `internal/server/web/index.html`. Chaque module propose les mêmes fonctions dans le navigateur et via CommonJS pour les tests Node.
 
 | Fichier dans `internal/server/web/assets/` | Responsabilité |
 | --- | --- |
+| `theme.js` | Thème automatique, clair ou sombre : choix mémorisé dans le navigateur et appliqué avant le premier affichage (`data-theme` sur `<html>`). Seul script non différé. |
 | `graph-layout.js` | Placement, dimensions, routage des liens, découpe des libellés et calcul du zoom. Fonctions sans état d’application ni DOM. |
 | `family-model.js` | Modèle familial, filtres de parenté et biographies calculés à partir des faits explicites. Fonctions sans DOM. |
 | `graph-state.js` | Création des états indépendants et politique d’invalidation après écriture confirmée. |

@@ -4,7 +4,7 @@ L’interface du graphe (`internal/server/web/`) est testée à deux niveaux, sa
 
 | Niveau | Emplacement | Outil | Ce qui est vérifié |
 | --- | --- | --- | --- |
-| Modules | `web-tests/unit/*.test.cjs` | `node --test` | Fonctions pures chargées telles que servies au navigateur : URL partageables (`graph-url.js`), placement du graphe (`graph-layout.js`), modèle familial (`family-model.js`), invalidation des caches (`graph-state.js`), client réseau (`graph-api.js`), dates du Journal (`journal.js`). |
+| Modules | `web-tests/unit/*.test.cjs` | `node --test` | Fonctions pures chargées telles que servies au navigateur : URL partageables (`graph-url.js`), placement du graphe (`graph-layout.js`), modèle familial (`family-model.js`), invalidation des caches (`graph-state.js`), client réseau (`graph-api.js`), dates du Journal (`journal.js`), thème (`theme.js`). |
 | Parcours | `web-tests/e2e/*.spec.cjs` | Playwright | Vrai serveur Go (harnais `graphdev`) sur une base SQLite fictive neuve : Explorer, Journal, Arbre et PDF, Cadeaux, Qualité du graphe, édition du graphe, attributs, liens de partage, navigation. Projet `desktop` (1440 × 900) et projet `mobile` pour les tests marqués `@mobile`. |
 
 ## Lancer les tests
