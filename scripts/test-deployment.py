@@ -4,6 +4,7 @@ import json
 import fcntl
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -36,7 +37,6 @@ with open(os.environ['CALL_LOG'],'a') as f:
  f.write(json.dumps({'command':name,'args':a,'override':os.environ.get('MEMORY_IMAGE'),'catalog_override':os.environ.get('MEMORY_MCP_CATALOG')})+'\n')
 if name=='uname':print(os.environ.get('FAKE_OS','Darwin'));sys.exit()
 if name=='scp':sys.exit()
-if name=='age-keygen': print('age1testrecipient'); sys.exit()
 if name=='gitleaks':sys.exit(os.environ.get('FAKE_SECURITY_FAIL')=='gitleaks')
 if name=='npm':sys.exit(os.environ.get('FAKE_SECURITY_FAIL')=='web-tests' and a[:2]==['run','test:web'])
 if name=='trivy':
@@ -95,6 +95,15 @@ elif a[:1]==['compose']:
  elif 'up' in a and os.environ.get('FAKE_FAIL_UPDATE')=='1' and '--env-file' in a:sys.exit(1)
 '''
 
+# macOS has no flock(1). This stand-in takes the same kernel lock on the
+# inherited descriptor, so the updater's locking is still exercised for real.
+FLOCK = r'''#!/usr/bin/env python3
+import fcntl,sys
+assert len(sys.argv)==3 and sys.argv[1]=='-n', sys.argv
+try:fcntl.flock(int(sys.argv[2]),fcntl.LOCK_EX|fcntl.LOCK_NB)
+except BlockingIOError:sys.exit(1)
+'''
+
 
 class Releases(unittest.TestCase):
     def setUp(self):
@@ -103,17 +112,21 @@ class Releases(unittest.TestCase):
         self.folder = Path(self.temp.name)
         self.bin = self.folder / 'bin'
         self.bin.mkdir()
-        for name in ['docker', 'ssh', 'scp', 'uname', 'git', 'gitleaks', 'trivy', 'age-keygen', 'npm', 'go']:
+        for name in ['docker', 'ssh', 'scp', 'uname', 'git', 'gitleaks', 'trivy', 'npm', 'go']:
             p = self.bin / name
             p.write_text(FAKE)
             p.chmod(0o755)
+        if shutil.which('flock') is None:
+            (self.bin / 'flock').write_text(FLOCK)
+            (self.bin / 'flock').chmod(0o755)
         self.log = self.folder / 'calls.jsonl'
         version_text = (ROOT / 'internal/buildinfo/buildinfo.go').read_text()
         self.version = next(line.split('"')[1] for line in version_text.splitlines() if line.startswith('const Version = '))
         self.env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ['PATH'],
                         CALL_LOG=str(self.log), TEST_IMAGE_ID=IMAGE_ID,
                         TEST_REGISTRY_DIGEST=REGISTRY_DIGEST,
-                        TEST_OLD_ID=OLD_ID, TEST_OLD_CONTAINER=OLD_CONTAINER, TEST_APP_VERSION=self.version, IMAGE_TAG=PUBLISHED_IMAGE)
+                        TEST_OLD_ID=OLD_ID, TEST_OLD_CONTAINER=OLD_CONTAINER, TEST_APP_VERSION=self.version, IMAGE_TAG=PUBLISHED_IMAGE,
+                        AGE_RECIPIENT='age1testrecipient')
         self.env.pop('RELEASE_SQLITE_VOLUME', None)
         self.env.pop('MEMORY_SQLITE_VOLUME', None)
         self.env.pop('RELEASE_MCP_CATALOG', None)
@@ -131,12 +144,18 @@ class Releases(unittest.TestCase):
     def calls(self):
         return [json.loads(x) for x in self.log.read_text().splitlines()] if self.log.exists() else []
 
+    def assertRefused(self, result, message):
+        # The reason matters: any other failure would hide a missing check.
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(message, result.stderr)
+
     def test_dry_run_has_no_external_calls(self):
         r = self.run_script('scripts/deploy-from-mac.sh', '--dry-run', IMAGE_TAG='')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.calls(), [])
         self.assertIn(f'personal-memory:{self.version}-', r.stdout)
 
+    @unittest.skipUnless(Path('/proc/self/fd').is_dir(), 'ops/update.sh reads inherited descriptors from /proc (Linux)')
     def test_update_accepts_valid_inherited_lock_without_releasing_parent(self):
         with (self.folder / '.update.lock').open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -153,23 +172,31 @@ class Releases(unittest.TestCase):
             r = subprocess.run(['bash', str(ROOT / 'ops/update.sh'), IMAGE, IMAGE_ID],
                                cwd=self.folder, env={**self.env, 'RELEASE_UPDATE_LOCK_FD': str(lock.fileno())},
                                pass_fds=(lock.fileno(),), capture_output=True, text=True)
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Verrou de livraison hérité invalide.')
         self.assertEqual(self.calls(), [])
         self.assertEqual((self.folder / '.env').read_text(), self.original)
 
     def test_update_rejects_closed_inherited_descriptor_before_docker(self):
         r = self.run_script('ops/update.sh', IMAGE, RELEASE_UPDATE_LOCK_FD='98765')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Verrou de livraison hérité invalide.')
         self.assertEqual(self.calls(), [])
 
     def test_pi_cannot_build(self):
         r = self.run_script('scripts/deploy-from-mac.sh', FAKE_OS='Linux')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Construire depuis le Mac')
         self.assertFalse(any(c['command'] == 'docker' for c in self.calls()))
+
+    def test_update_requires_public_recipient_before_any_build(self):
+        for value in ['', 'AGE-SECRET-KEY-TEST']:
+            with self.subTest(value=value):
+                r = self.run_script('scripts/deploy-from-mac.sh', AGE_RECIPIENT=value)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn('AGE_RECIPIENT', r.stderr)
+                self.assertFalse(any(c['command'] in ('docker', 'ssh') for c in self.calls()))
 
     def test_remote_context_cannot_build(self):
         r = self.run_script('scripts/deploy-from-mac.sh', FAKE_ENDPOINT='ssh://raspberrypi')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Le contexte Docker doit utiliser le moteur local du Mac.')
         self.assertFalse(any('build' in c['args'] for c in self.calls()))
 
     def test_prepare_publishes_then_pulls_without_updating(self):
@@ -203,7 +230,7 @@ class Releases(unittest.TestCase):
 
     def test_dirty_checkout_cannot_build_or_publish(self):
         r = self.run_script('scripts/deploy-from-mac.sh', '--publish-only', FAKE_DIRTY='1')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Utiliser un checkout propre du commit à livrer.')
         self.assertFalse(any(c['command'] in {'docker', 'ssh', 'scp', 'gitleaks', 'trivy'} for c in self.calls()))
 
     def test_security_failure_blocks_publication_and_transfer(self):
@@ -216,12 +243,12 @@ class Releases(unittest.TestCase):
 
     def test_published_image_must_match_scanned_image(self):
         r = self.run_script('scripts/deploy-from-mac.sh', FAKE_PUBLISHED_ID=OLD_ID)
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'L’image GHCR ne correspond pas à l’image scannée.')
         self.assertFalse(any(c['command'] == 'ssh' and '--ghcr-image' in c['args'][-1] for c in self.calls()))
 
     def test_wrong_architecture_stops_before_transfer(self):
         r = self.run_script('scripts/deploy-from-mac.sh', FAKE_PLATFORM='linux/amd64')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Image candidate non ARM64.')
         self.assertFalse(any(c['command'] == 'scp' for c in self.calls()))
 
     def test_publish_only_never_contacts_pi(self):
@@ -232,7 +259,7 @@ class Releases(unittest.TestCase):
 
     def test_invalid_registry_digest_cannot_change_pi(self):
         r = self.run_script('scripts/deploy-from-mac.sh', TEST_REGISTRY_DIGEST='invalid; command')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Empreinte GHCR absente ou invalide')
         self.assertFalse(any(c['command'] == 'scp' for c in self.calls()))
         self.assertFalse(any(c['command'] == 'ssh' and '--ghcr-image' in c['args'][-1] for c in self.calls()))
 
@@ -263,6 +290,7 @@ class Releases(unittest.TestCase):
     def test_failed_push_cannot_change_pi_runtime_files(self):
         r = self.run_script('scripts/deploy-from-mac.sh', FAKE_PUSH_FAIL='1')
         self.assertNotEqual(r.returncode, 0)
+        self.assertTrue(any('push' in c['args'] for c in self.calls()))
         self.assertFalse(any(c['command'] == 'scp' for c in self.calls()))
         self.assertFalse(any(c['command'] == 'ssh' and '--ghcr-image' in c['args'][-1] for c in self.calls()))
 
@@ -278,20 +306,20 @@ class Releases(unittest.TestCase):
     def test_registry_pull_failure_preserves_running_service_and_env(self):
         r = self.run_script('ops/update.sh', PINNED_IMAGE, FAKE_PULL_FAIL='1')
         self.assertNotEqual(r.returncode, 0)
+        self.assertTrue(any(c['args'][:1] == ['pull'] for c in self.calls()))
         self.assertFalse(any('up' in c['args'] for c in self.calls()))
         self.assertEqual((self.folder/'.env').read_text(),self.original)
 
     def test_mutable_registry_tag_rejected_before_external_calls(self):
         r = self.run_script('ops/update.sh', PUBLISHED_IMAGE)
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Référence invalide : utiliser le digest GHCR immuable.')
         self.assertEqual(self.calls(),[])
 
     def test_concurrent_update_rejected(self):
-        import fcntl
         with (self.folder / '.update.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID)
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Une mise à jour est déjà en cours.')
         self.assertEqual(self.calls(), [])
 
     def test_stopped_stack_remains_stopped(self):
@@ -302,7 +330,7 @@ class Releases(unittest.TestCase):
 
     def test_wrong_image_id_rejected(self):
         r = self.run_script('ops/update.sh', IMAGE, OLD_ID)
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Image locale différente de l’image attendue')
         self.assertFalse(any('up' in c['args'] for c in self.calls()))
 
     def test_sqlite_update_has_no_neo4j_dependency(self):
@@ -312,7 +340,7 @@ class Releases(unittest.TestCase):
 
     def test_legacy_backend_cannot_switch_without_migration(self):
         r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID, FAKE_BACKEND='neo4j')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Changement de moteur détecté')
         self.assertFalse(any('up' in c['args'] for c in self.calls()))
         self.assertEqual((self.folder / '.env').read_text(), self.original)
 
@@ -334,7 +362,7 @@ class Releases(unittest.TestCase):
 
     def test_failed_health_rolls_back_without_changing_env(self):
         r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID, FAKE_FAIL_UPDATE='1')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Image précédente rétablie')
         up = [c for c in self.calls() if 'up' in c['args']]
         self.assertEqual(len(up), 2)
         self.assertEqual(up[-1]['override'], OLD_ID)
@@ -351,7 +379,7 @@ class Releases(unittest.TestCase):
         original = self.original + 'MEMORY_SQLITE_VOLUME=original-volume\n'
         (self.folder/'.env').write_text(original)
         r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID, RELEASE_SQLITE_VOLUME='candidate-volume', FAKE_FAIL_UPDATE='1')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Image précédente rétablie')
         self.assertEqual((self.folder/'.env').read_text(), original)
         up = [c for c in self.calls() if 'up' in c['args']]
         self.assertEqual(up[-1]['override'], OLD_ID)
@@ -364,12 +392,13 @@ class Releases(unittest.TestCase):
 
     def test_invalid_clone_volume_cannot_touch_service(self):
         r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID, RELEASE_SQLITE_VOLUME='bad;volume')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Nom de volume SQLite invalide')
         self.assertEqual(self.calls(), [])
 
     def test_invalid_config_cannot_restart_service(self):
         r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID, FAKE_BAD_CONFIG='1')
         self.assertNotEqual(r.returncode, 0)
+        self.assertTrue(any('config' in c['args'] for c in self.calls()))
         self.assertFalse(any('up' in c['args'] for c in self.calls()))
 
     def test_catalog_release_persists_with_image(self):
@@ -385,7 +414,7 @@ class Releases(unittest.TestCase):
         original = self.original + 'MEMORY_MCP_CATALOG=legacy\n'
         (self.folder/'.env').write_text(original)
         r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID, RELEASE_MCP_CATALOG='domain-v1', MEMORY_MCP_CATALOG='domain-v1', FAKE_FAIL_UPDATE='1')
-        self.assertNotEqual(r.returncode, 0)
+        self.assertRefused(r, 'Image précédente rétablie')
         self.assertEqual((self.folder/'.env').read_text(), original)
         rollback = [c for c in self.calls() if 'up' in c['args']][-1]
         self.assertEqual(rollback['override'], OLD_ID)
@@ -395,7 +424,7 @@ class Releases(unittest.TestCase):
     def test_invalid_catalog_rejected_before_external_calls(self):
         for catalog in ('invalid', 'legacy', 'admin-v1'):
             r = self.run_script('ops/update.sh', IMAGE, IMAGE_ID, RELEASE_MCP_CATALOG=catalog)
-            self.assertNotEqual(r.returncode, 0, catalog)
+            self.assertRefused(r, 'Catalogue MCP invalide')
             self.assertEqual(self.calls(), [], catalog)
 
 
