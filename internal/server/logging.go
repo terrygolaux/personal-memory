@@ -471,7 +471,7 @@ func httpProfile(r *http.Request, route string) map[string]any {
 		if sort == "" {
 			sort = "name"
 		}
-		if !slices.Contains([]string{"name", "created-desc", "created-asc", "relevance"}, sort) {
+		if !slices.Contains([]string{"name", "created-desc", "created-asc", "activity-desc", "relevance"}, sort) {
 			sort = "invalid"
 		}
 		shape["sort"] = sort

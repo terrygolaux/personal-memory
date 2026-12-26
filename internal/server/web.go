@@ -693,7 +693,7 @@ func (b *graphWeb) api(w http.ResponseWriter, r *http.Request) {
 		query := memory.EntityQuery{Name: q.Get("q"), Kind: q.Get("kind"), Cursor: q.Get("cursor"), Limit: limit}
 		order := q.Get("sort")
 		if order != "" {
-			if order != "name" && order != "created-desc" && order != "created-asc" && order != "relevance" {
+			if order != "name" && order != "created-desc" && order != "created-asc" && order != "activity-desc" && order != "relevance" {
 				graphError(w, 400, "INVALID_QUERY")
 				return
 			}

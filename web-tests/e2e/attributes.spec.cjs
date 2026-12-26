@@ -57,6 +57,12 @@ test('un seul formulaire ajoute, corrige puis supprime les attributs d’un véh
   await expect(attribute(page, 'Immatriculation')).toHaveCount(0);
   await expect(attribute(page, 'Année du modèle')).toContainText('2022');
 
+  // Corriger un attribut suffit à faire remonter l’identité sur l’accueil.
+  await page.getByRole('link', { name: 'Personal Memory, accueil' }).click();
+  await expect(page.getByRole('heading', { name: 'Dernières identités ajoutées ou modifiées' })).toBeVisible();
+  await expect(page.locator('#home-recent-entities li').first()).toContainText('Voiture fictive');
+  await page.goBack();
+
   await edit(page);
   await field(page, 'Année du modèle').fill('');
   await submit(page);
