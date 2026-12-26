@@ -157,22 +157,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -296,22 +309,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -727,22 +753,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -866,22 +905,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -1698,22 +1750,35 @@
                           "additionalProperties": false,
                           "properties": {
                             "description": {
+                              "maxLength": 512,
                               "type": "string"
                             },
                             "enum": {
                               "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                              "items": true,
-                              "type": [
-                                "null",
-                                "array"
-                              ]
+                              "items": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "maxItems": 32,
+                              "minItems": 1,
+                              "type": "array"
                             },
                             "label": {
                               "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                              "maxLength": 128,
                               "type": "string"
                             },
                             "value_type": {
                               "description": "string, number, boolean or date. Dates retain their actual precision.",
+                              "enum": [
+                                "string",
+                                "number",
+                                "boolean",
+                                "date"
+                              ],
                               "type": "string"
                             }
                           },
@@ -2254,22 +2319,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -2393,22 +2471,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -2640,22 +2731,35 @@
                       "additionalProperties": false,
                       "properties": {
                         "description": {
+                          "maxLength": 512,
                           "type": "string"
                         },
                         "enum": {
                           "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                          "items": true,
-                          "type": [
-                            "null",
-                            "array"
-                          ]
+                          "items": {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          },
+                          "maxItems": 32,
+                          "minItems": 1,
+                          "type": "array"
                         },
                         "label": {
                           "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                          "maxLength": 128,
                           "type": "string"
                         },
                         "value_type": {
                           "description": "string, number, boolean or date. Dates retain their actual precision.",
+                          "enum": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "date"
+                          ],
                           "type": "string"
                         }
                       },
@@ -2666,6 +2770,10 @@
                       "type": "object"
                     },
                     "description": "Optional typed property definitions for this relation/attribute type, at most 32. Entity kinds cannot declare assertion properties. Revise a type through graph administration to change these definitions.",
+                    "maxProperties": 32,
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
                     "type": "object"
                   },
                   "source": {
@@ -3175,22 +3283,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -3201,6 +3322,10 @@
                               "type": "object"
                             },
                             "description": "Optional typed property definitions for this relation/attribute type, at most 32. Entity kinds cannot declare assertion properties. Revise a type through graph administration to change these definitions.",
+                            "maxProperties": 32,
+                            "propertyNames": {
+                              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                            },
                             "type": "object"
                           },
                           "source": {
@@ -3783,22 +3908,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -3809,6 +3947,10 @@
                               "type": "object"
                             },
                             "description": "Optional typed property definitions for this relation/attribute type, at most 32. Entity kinds cannot declare assertion properties. Revise a type through graph administration to change these definitions.",
+                            "maxProperties": 32,
+                            "propertyNames": {
+                              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                            },
                             "type": "object"
                           },
                           "source": {
@@ -4385,22 +4527,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -4524,22 +4679,35 @@
                               "additionalProperties": false,
                               "properties": {
                                 "description": {
+                                  "maxLength": 512,
                                   "type": "string"
                                 },
                                 "enum": {
                                   "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                                  "items": true,
-                                  "type": [
-                                    "null",
-                                    "array"
-                                  ]
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "maxItems": 32,
+                                  "minItems": 1,
+                                  "type": "array"
                                 },
                                 "label": {
                                   "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                                  "maxLength": 128,
                                   "type": "string"
                                 },
                                 "value_type": {
                                   "description": "string, number, boolean or date. Dates retain their actual precision.",
+                                  "enum": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "date"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -4746,6 +4914,12 @@
                 "properties": {
                   "aggregate": {
                     "description": "count, min or max over DISTINCT first-clause assertions in the filtered stored corpus, not an assertion of real-world exhaustiveness. min/max require one numeric attribute type; group by context for comparable sporting formats.",
+                    "enum": [
+                      "",
+                      "count",
+                      "min",
+                      "max"
+                    ],
                     "type": "string"
                   },
                   "cursor": {
@@ -4760,6 +4934,7 @@
                     "items": {
                       "type": "string"
                     },
+                    "maxItems": 3,
                     "type": [
                       "null",
                       "array"
@@ -4771,6 +4946,8 @@
                   },
                   "limit": {
                     "description": "1–50, default 10. Byte budgets may shorten a page. Use fewer subqueries if one complete proof cannot fit.",
+                    "maximum": 50,
+                    "minimum": 0,
                     "type": "integer"
                   },
                   "match": {
@@ -4804,14 +4981,28 @@
                             "properties": {
                               "name": {
                                 "description": "Exact lowercase property identifier declared on the selected assertion type.",
+                                "pattern": "^[a-z][a-z0-9_]{0,63}$",
                                 "type": "string"
                               },
                               "op": {
                                 "description": "eq, ne, lt, lte, gt or gte. Ordered comparisons require number properties; missing values never match.",
+                                "enum": [
+                                  "eq",
+                                  "ne",
+                                  "lt",
+                                  "lte",
+                                  "gt",
+                                  "gte"
+                                ],
                                 "type": "string"
                               },
                               "value": {
-                                "description": "Typed scalar comparison value; never null, arrays or objects."
+                                "description": "Typed scalar comparison value; never null, arrays or objects.",
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
                               }
                             },
                             "required": [
@@ -4821,6 +5012,7 @@
                             ],
                             "type": "object"
                           },
+                          "maxItems": 4,
                           "type": [
                             "null",
                             "array"
@@ -4835,6 +5027,8 @@
                           "items": {
                             "type": "string"
                           },
+                          "maxItems": 8,
+                          "minItems": 1,
                           "type": [
                             "null",
                             "array"
@@ -4847,10 +5041,23 @@
                             "properties": {
                               "op": {
                                 "description": "eq, ne, lt, lte, gt or gte. Ordered comparisons require a numeric attribute; equality preserves scalar type.",
+                                "enum": [
+                                  "eq",
+                                  "ne",
+                                  "lt",
+                                  "lte",
+                                  "gt",
+                                  "gte"
+                                ],
                                 "type": "string"
                               },
                               "value": {
-                                "description": "Scalar string, number or boolean; never null, arrays or objects."
+                                "description": "Typed scalar comparison value; never null, arrays or objects.",
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
                               }
                             },
                             "required": [
@@ -4859,6 +5066,7 @@
                             ],
                             "type": "object"
                           },
+                          "maxItems": 4,
                           "type": [
                             "null",
                             "array"
@@ -4870,6 +5078,7 @@
                       ],
                       "type": "object"
                     },
+                    "maxItems": 4,
                     "type": [
                       "null",
                       "array"
@@ -4904,6 +5113,11 @@
                   },
                   "order_by": {
                     "description": "created_at (default) or value. Numeric value order requires exactly one numeric attribute type. Aggregate groups use stable group order.",
+                    "enum": [
+                      "",
+                      "created_at",
+                      "value"
+                    ],
                     "type": "string"
                   }
                 },
@@ -5118,8 +5332,21 @@
                               "type": "string"
                             },
                             "properties": {
-                              "additionalProperties": true,
-                              "type": "object"
+                              "additionalProperties": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              },
+                              "description": "Properties declared by this assertion's type. In corrections, merge supplied keys, retain omitted keys, delete a key with null, or clear all with properties:null. False and zero are values. Never infer current validity from missing dates.",
+                              "maxProperties": 32,
+                              "propertyNames": {
+                                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                              },
+                              "type": [
+                                "object"
+                              ]
                             },
                             "source": {
                               "additionalProperties": false,
@@ -5220,8 +5447,21 @@
                                 "type": "string"
                               },
                               "properties": {
-                                "additionalProperties": true,
-                                "type": "object"
+                                "additionalProperties": {
+                                  "type": [
+                                    "string",
+                                    "number",
+                                    "boolean"
+                                  ]
+                                },
+                                "description": "Properties declared by this assertion's type. In corrections, merge supplied keys, retain omitted keys, delete a key with null, or clear all with properties:null. False and zero are values. Never infer current validity from missing dates.",
+                                "maxProperties": 32,
+                                "propertyNames": {
+                                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                },
+                                "type": [
+                                  "object"
+                                ]
                               },
                               "source": {
                                 "additionalProperties": false,
@@ -5358,8 +5598,21 @@
                                   "type": "string"
                                 },
                                 "properties": {
-                                  "additionalProperties": true,
-                                  "type": "object"
+                                  "additionalProperties": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "description": "Properties declared by this assertion's type. In corrections, merge supplied keys, retain omitted keys, delete a key with null, or clear all with properties:null. False and zero are values. Never infer current validity from missing dates.",
+                                  "maxProperties": 32,
+                                  "propertyNames": {
+                                    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                  },
+                                  "type": [
+                                    "object"
+                                  ]
                                 },
                                 "source": {
                                   "additionalProperties": false,
@@ -5460,8 +5713,21 @@
                                     "type": "string"
                                   },
                                   "properties": {
-                                    "additionalProperties": true,
-                                    "type": "object"
+                                    "additionalProperties": {
+                                      "type": [
+                                        "string",
+                                        "number",
+                                        "boolean"
+                                      ]
+                                    },
+                                    "description": "Properties declared by this assertion's type. In corrections, merge supplied keys, retain omitted keys, delete a key with null, or clear all with properties:null. False and zero are values. Never infer current validity from missing dates.",
+                                    "maxProperties": 32,
+                                    "propertyNames": {
+                                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                    },
+                                    "type": [
+                                      "object"
+                                    ]
                                   },
                                   "source": {
                                     "additionalProperties": false,
@@ -5990,9 +6256,21 @@
                     "type": "string"
                   },
                   "properties": {
-                    "additionalProperties": true,
-                    "description": "Scalar values for properties declared on the registered relation/attribute type. Omit unknown values; never invent them. Complete replacements replace the entire property map.",
-                    "type": "object"
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "description": "Properties declared by this assertion's type. In corrections, merge supplied keys, retain omitted keys, delete a key with null, or clear all with properties:null. False and zero are values. Never infer current validity from missing dates.",
+                    "maxProperties": 32,
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "type": [
+                      "object"
+                    ]
                   },
                   "ref": {
                     "type": "string"
@@ -6074,22 +6352,35 @@
                       "additionalProperties": false,
                       "properties": {
                         "description": {
+                          "maxLength": 512,
                           "type": "string"
                         },
                         "enum": {
                           "description": "Optional 1–32 distinct allowed scalar values matching value_type. Omit for unrestricted values of that type.",
-                          "items": true,
-                          "type": [
-                            "null",
-                            "array"
-                          ]
+                          "items": {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          },
+                          "maxItems": 32,
+                          "minItems": 1,
+                          "type": "array"
                         },
                         "label": {
                           "description": "Optional human-readable display name; the property key remains the stable identifier.",
+                          "maxLength": 128,
                           "type": "string"
                         },
                         "value_type": {
                           "description": "string, number, boolean or date. Dates retain their actual precision.",
+                          "enum": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "date"
+                          ],
                           "type": "string"
                         }
                       },
@@ -6100,6 +6391,10 @@
                       "type": "object"
                     },
                     "description": "Optional typed property definitions for this relation/attribute type, at most 32. Entity kinds cannot declare assertion properties. Revise a type through graph administration to change these definitions.",
+                    "maxProperties": 32,
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
                     "type": "object"
                   },
                   "subject_kinds": {
@@ -6627,14 +6922,28 @@
                 "properties": {
                   "name": {
                     "description": "Exact lowercase property identifier declared on the selected assertion type.",
+                    "pattern": "^[a-z][a-z0-9_]{0,63}$",
                     "type": "string"
                   },
                   "op": {
                     "description": "eq, ne, lt, lte, gt or gte. Ordered comparisons require number properties; missing values never match.",
+                    "enum": [
+                      "eq",
+                      "ne",
+                      "lt",
+                      "lte",
+                      "gt",
+                      "gte"
+                    ],
                     "type": "string"
                   },
                   "value": {
-                    "description": "Typed scalar comparison value; never null, arrays or objects."
+                    "description": "Typed scalar comparison value; never null, arrays or objects.",
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
                   }
                 },
                 "required": [
