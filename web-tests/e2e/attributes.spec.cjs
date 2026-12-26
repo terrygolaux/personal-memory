@@ -132,6 +132,12 @@ test('un résultat incertain fige le formulaire pour réessayer à l’identique
   expect(keys).toHaveLength(2);
   expect(keys[1]).toBe(keys[0]);
   await expect(attribute(page, 'Date de naissance')).toContainText('1933');
+
+  // Rétablit la donnée partagée.
+  await edit(page);
+  await field(page, 'Date de naissance').fill('1932');
+  await save(page);
+  await expect(attribute(page, 'Date de naissance')).toContainText('1932');
 });
 
 test('le calendrier remplit un jour précis sans empêcher une date partielle @mobile', async ({ page }) => {

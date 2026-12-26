@@ -142,13 +142,19 @@ test('créer, corriger puis supprimer un souvenir', async ({ page }) => {
   await expect(entries(page).filter({ hasText: corrected })).toHaveCount(0);
 });
 
-test('@mobile le calendrier s’ouvre en panneau sur petit écran', async ({ page }) => {
+test('@mobile le calendrier s’ouvre en panneau sur petit écran', async ({ page }, { project }) => {
   await openJournal(page);
   const toggle = page.locator('#journal-toggle-calendar');
-  if (await toggle.isVisible()) {
+  const calendar = page.locator('#journal-navigation');
+  if (project.name === 'mobile') {
+    await expect(calendar).toBeHidden();
     await toggle.click();
-    await expect(page.locator('#journal-navigation')).toBeVisible();
+    await expect(calendar).toBeVisible();
     await page.locator('#journal-close-calendar').click();
+    await expect(calendar).toBeHidden();
+  } else {
+    await expect(toggle).toBeHidden();
+    await expect(calendar).toBeVisible();
   }
   await expect(entries(page).first()).toBeVisible();
 });

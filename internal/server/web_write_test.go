@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -63,13 +62,7 @@ func TestGraphBrowserWriteRequiresOptInAndGrantedScope(t *testing.T) {
 
 func TestGraphTargetedWrites(t *testing.T) {
 	c, b, _ := graphFixture(t)
-	path := os.Getenv("GRAPH_WEB_TEST_DB")
-	if path == "" {
-		path = filepath.Join(t.TempDir(), "writes.sqlite")
-	} else if _, err := os.Stat(path); !os.IsNotExist(err) {
-		t.Fatal("fixture output must not exist")
-	}
-	store, err := memory.OpenSQLite(path)
+	store, err := memory.OpenSQLite(filepath.Join(t.TempDir(), "writes.sqlite"))
 	if err != nil {
 		t.Fatal(err)
 	}

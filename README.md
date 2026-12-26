@@ -38,9 +38,11 @@ npm ci && npm run test:web:browsers
 npm run test:web
 python3 scripts/test-backup.py
 python3 scripts/test-deploy-from-pi.py
+python3 scripts/test-deployment.py
+python3 scripts/test-icloud-pull.py
 ```
 
-`python3 scripts/test-deployment.py` demande Linux (`flock`, `/proc`). Voir aussi les [tests web](docs/web-tests.md) et les [modules du frontend](docs/frontend-modules.md).
+Sur Mac, `test-deployment.py` ignore un seul test, celui du verrou hérité, qui demande Linux (`/proc`). `test-icloud-pull.py` ne s’exécute que sur Mac. Voir aussi les [tests web](docs/web-tests.md) et les [modules du frontend](docs/frontend-modules.md).
 
 ## Licence
 

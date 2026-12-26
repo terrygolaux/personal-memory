@@ -47,7 +47,7 @@ func graphState(t *testing.T, s *memory.SQLite) string {
 }
 func signed(t *testing.T, key *rsa.PrivateKey, c Config, scope string, override map[string]any) string {
 	t.Helper()
-	signer, e := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: key}, nil)
+	signer, e := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: jose.JSONWebKey{Key: key, KeyID: "test"}}, nil)
 	if e != nil {
 		t.Fatal(e)
 	}
