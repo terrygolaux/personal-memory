@@ -660,10 +660,11 @@ func (s *SQLite) entities(ctx context.Context, owner string, q EntityQuery, orde
 	if order == "" {
 		order = "name"
 	}
-	if !oneOf(order, "name", "created-desc", "created-asc", "relevance") {
+	if !oneOf(order, "name", "created-desc", "created-asc", "activity-desc", "relevance") {
 		return EntitySearchPage{}, Fail("INVALID_QUERY", "Invalid identity ordering.")
 	}
-	byDate := oneOf(order, "created-desc", "created-asc")
+	byActivity := order == "activity-desc"
+	byDate := byActivity || oneOf(order, "created-desc", "created-asc")
 	if q.Limit == 0 {
 		q.Limit = 20
 	}
@@ -717,15 +718,34 @@ func (s *SQLite) entities(ctx context.Context, owner string, q EntityQuery, orde
 		} else if byDate {
 			// Group the owner's audit once, then sort the whole matching set
 			// before LIMIT. No import/correction date substitutes for creation.
-			query = `WITH creations AS (
+			dates := `
  SELECT target_id,MIN(strftime('%Y-%m-%dT%H:%M:%fZ',created_at)) AS created_at
  FROM graph_audit WHERE owner=? AND action='create_entity' AND version=1 GROUP BY target_id
-), dated AS (
+`
+			args = []any{owner, owner, owner}
+			if byActivity {
+				// Activity is the latest change to the identity or to one of its
+				// attributes. Relations are left out: they would raise both ends.
+				dates = `
+ SELECT target_id,MAX(created_at) AS created_at FROM (
+  SELECT target_id,strftime('%Y-%m-%dT%H:%M:%fZ',created_at) AS created_at
+  FROM graph_audit WHERE owner=? AND action IN ('create_entity','update_entity')
+  UNION ALL
+  SELECT a.subject_id,strftime('%Y-%m-%dT%H:%M:%fZ',g.created_at)
+  FROM graph_audit g JOIN graph_assertions a ON a.owner=g.owner AND a.id=g.target_id
+  WHERE g.owner=? AND g.action IN ('create_assertion','admin_assertion') AND a.kind='attribute'
+ ) GROUP BY target_id
+`
+				args = append(args, owner)
+			}
+			query = `WITH creations AS (` + dates + `), dated AS (
  SELECT e.*,COALESCE(c.created_at,'') AS creation_order,
  CASE WHEN c.created_at IS NULL THEN 1 ELSE 0 END AS date_unknown
  FROM entities e LEFT JOIN creations c ON c.target_id=e.id WHERE e.owner=?
 ) SELECT ` + columns + "creation_order,0 FROM dated AS entities WHERE owner=?"
-			args = []any{owner, owner, owner}
+			if byActivity {
+				query += " AND merged_into=''"
+			}
 		}
 		if words && !ranked {
 			// These orders ignore relevance, so approximate matches only appear
@@ -766,7 +786,7 @@ func (s *SQLite) entities(ctx context.Context, owner string, q EntityQuery, orde
 			query += " ORDER BY match_rank,name_normalized,id LIMIT ?"
 		} else if byDate {
 			direction, comparison := "ASC", ">"
-			if order == "created-desc" {
+			if order != "created-asc" {
 				direction, comparison = "DESC", "<"
 			}
 			if after.Sort != "" {
@@ -796,7 +816,7 @@ func (s *SQLite) entities(ctx context.Context, owner string, q EntityQuery, orde
 		}
 		defer rows.Close()
 		page := EntitySearchPage{EntityPage: EntityPage{Items: []Entity{}}}
-		if byDate {
+		if byDate && !byActivity {
 			page.CreationDates = map[string]string{}
 		}
 		lastSort, lastID := "", ""
@@ -832,7 +852,7 @@ func (s *SQLite) entities(ctx context.Context, owner string, q EntityQuery, orde
 				unknown := "0"
 				if createdAt == "" {
 					unknown = "1"
-				} else {
+				} else if !byActivity {
 					page.CreationDates[e.ID] = createdAt
 				}
 				lastSort = JSON([]string{unknown, createdAt, nameOrder})

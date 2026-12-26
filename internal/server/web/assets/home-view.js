@@ -1,5 +1,5 @@
 'use strict';
-// Page d’accueil : une recherche, les quatre vues, les derniers ajouts, les informations à compléter et les vues enregistrées.
+// Page d’accueil : une recherche, les quatre vues, les dernières modifications, les informations à compléter et les vues enregistrées.
 globalThis.PersonalHome = (() => {
   const $ = id => document.getElementById(id);
   const limit = 5;
@@ -98,7 +98,7 @@ globalThis.PersonalHome = (() => {
     $('home-error').hidden = true;
     for (const list of ['home-recent-entities', 'home-recent-memories']) $(list).setAttribute('aria-busy', 'true');
     const [entities, memories] = await Promise.allSettled([
-      ui.api('entities', { q: '', kind: '', sort: 'created-desc', cursor: '', limit }),
+      ui.api('entities', { q: '', kind: '', sort: 'activity-desc', cursor: '', limit }),
       ui.api('journal', { limit }),
     ]);
     if (current !== request) return;

@@ -40,7 +40,7 @@ Les autres dimensions sont :
 - `limit`, `graph_limit`, `depth` : valeurs demandées entre 0 et 50, sinon `invalid`. Limite absente ou zéro = défaut de l'opération dans cette version, jamais une taille effective nulle.
 - `include_retracted`, `include_retired` : booléens demandés, omission = faux ; valeur invalide = `invalid`.
 - `changes_count`, `entries_count`, `queries_count`, `entities_count` : tailles des tableaux demandés, bornées à 50 dans le profil de log, sans actions ni contenus. Les nouveaux contrats imposent en plus leurs limites fonctionnelles (10 sous-requêtes et 20 identités).
-- `sort` pour la recherche web : `name`, `created-desc`, `created-asc` ou `invalid`.
+- `sort` pour la recherche web : `name`, `created-desc`, `created-asc`, `activity-desc`, `relevance` ou `invalid`.
 
 Les profils décrivent les arguments demandés, y compris ceux finalement refusés. Pour comparer leurs fréquences, ramener les champs omis aux défauts documentés de la version concernée. Exclure les refus pour analyser uniquement les usages exécutés.
 

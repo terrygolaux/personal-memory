@@ -2,8 +2,10 @@ package memory
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -93,6 +95,71 @@ func TestEntitySearchCreationOrderAcrossPagesAndFilters(t *testing.T) {
 	if _, err := s.EntitySearch(ctx, "owner", EntityQuery{}, "unsupported"); Code(err) != "INVALID_QUERY" {
 		t.Fatal(err)
 	}
+}
+
+func TestEntitySearchActivityOrder(t *testing.T) {
+	ctx := context.Background()
+	s := sqliteTestStore(t, filepath.Join(t.TempDir(), "activity.sqlite"))
+	graphType(t, s, "owner", GraphType{Category: "attribute", Name: "NOTE", Description: "Fictional note", SubjectKinds: []string{"place"}, ValueType: "string"})
+	graphType(t, s, "owner", GraphType{Category: "relation", Name: "NEAR", Description: "Fictional proximity", SubjectKinds: []string{"place"}, ObjectKinds: []string{"place"}})
+	first := adminEntity(t, s, "owner", "place", "A")
+	second := adminEntity(t, s, "owner", "place", "B")
+	third := adminEntity(t, s, "owner", "place", "C")
+	foreign := adminEntity(t, s, "foreign", "place", "Autre compte")
+	// Each step happens on its own day, so the order never depends on the clock.
+	day := 0
+	settle := func() {
+		t.Helper()
+		day++
+		if _, err := s.writer.ExecContext(ctx, "UPDATE graph_audit SET created_at=? WHERE created_at>'2026-02'", fmt.Sprintf("2026-01-%02dT12:00:00Z", day)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(step string, want ...string) {
+		t.Helper()
+		settle()
+		got, q := []string{}, EntityQuery{Limit: 1}
+		for {
+			page, err := s.EntitySearch(ctx, "owner", q, "activity-desc")
+			if err != nil || len(page.CreationDates) != 0 {
+				t.Fatal(step, page, err)
+			}
+			for _, e := range page.Items {
+				got = append(got, e.ID)
+			}
+			if q.Cursor = page.NextCursor; q.Cursor == "" || len(got) > len(want) {
+				break
+			}
+		}
+		if !reflect.DeepEqual(got, want) || slices.Contains(got, foreign.ID) {
+			t.Fatal(step, got, want)
+		}
+	}
+	check("creation", first.ID, second.ID, third.ID)
+	note, err := s.RememberAssertion(ctx, "owner", AssertionWrite{RequestKey: UUID(), Kind: "attribute", Type: "NOTE", SubjectID: third.ID, Value: "x", Source: adminSource})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("attribute added", third.ID, first.ID, second.ID)
+	aliases := []string{"Bis"}
+	if _, err = s.UpdateEntity(ctx, "owner", EntityUpdate{RequestKey: UUID(), ID: second.ID, ExpectedVersion: second.Version, Aliases: &aliases, Source: adminSource}); err != nil {
+		t.Fatal(err)
+	}
+	check("identity updated", second.ID, third.ID, first.ID)
+	if _, err = s.RememberAssertion(ctx, "owner", AssertionWrite{RequestKey: UUID(), Kind: "relation", Type: "NEAR", SubjectID: first.ID, ObjectID: third.ID, Source: adminSource}); err != nil {
+		t.Fatal(err)
+	}
+	check("relation ignored", second.ID, third.ID, first.ID)
+	apply := func(c GraphChange) {
+		t.Helper()
+		if _, err := s.ApplyGraphChanges(ctx, "owner", ApplyGraphPlan{RequestKey: UUID(), Plan: adminPlan(t, s, "owner", c)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	apply(GraphChange{Action: "update_assertion", ID: note.ID, ExpectedVersion: note.Version, Assertion: &AssertionContent{Kind: "attribute", Type: "NOTE", SubjectID: third.ID, Value: "y"}})
+	check("attribute corrected", third.ID, second.ID, first.ID)
+	apply(GraphChange{Action: "merge_entity", ID: first.ID, ExpectedVersion: first.Version, TargetID: second.ID})
+	check("merged identity hidden", third.ID, second.ID)
 }
 
 func TestEntitySearchRelevanceAcrossPages(t *testing.T) {

@@ -42,7 +42,7 @@ func TestBrowserSidebarOrderAndRemovedListAPI(t *testing.T) {
 	for _, tc := range []struct {
 		query string
 		count int
-	}{{"q=iden&sort=relevance", 1}, {"q=iden&sort=name", 1}, {"q=iden", 0}} {
+	}{{"q=iden&sort=relevance", 1}, {"q=iden&sort=name", 1}, {"q=iden", 0}, {"sort=activity-desc", 1}} {
 		got := graphRequest(b, "GET", "/graph/api/entities?"+tc.query, cookie)
 		var page memory.EntitySearchPage
 		if err := json.Unmarshal(got.Body.Bytes(), &page); err != nil || got.Code != 200 || len(page.Items) != tc.count {
