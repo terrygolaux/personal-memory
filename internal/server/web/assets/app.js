@@ -24,6 +24,7 @@
   const kinds = { person: 'Personne', place: 'Lieu', project: 'Projet', device: 'Appareil', organization: 'Organisation', equipment_group: 'Groupe d’équipements', event: 'Événement', activity: 'Activité', anecdote: 'Anecdote', animal: 'Animal', class: 'Classe', equipment: 'Équipement', foyer: 'Foyer', homelab: 'Laboratoire personnel', technology: 'Technologie', voyage: 'Voyage', workout: 'Entraînement', vehicle:'Véhicule', video_game:'Jeu vidéo', game_playthrough:'Partie de jeu vidéo', subscription:'Abonnement', diploma:'Diplôme', certification:'Certification', sport_session:'Session sportive', social_group:'Groupe social' };
   const relationLabels = { A_VEHICULE:'A pour véhicule', A_JOUE_AU_JEU:'A joué à', A_POUR_JEU_FAVORI:'A pour jeu favori', A_RECOMMANDE_JEU:'A recommandé', CREE_CONTENU_SUR_JEU:'Crée du contenu sur', LIVES_IN:'Habite à', LIVED_IN:'A habité à', PARENT_OF:'Parent de', MARRIED_TO:'Marié·e à', WORKS_FOR:'Travaille pour', WORKS_AT:'Travaille chez', WORKED_AT:'A travaillé chez', WORKS_ON:'Travaille sur', MEMBER_OF:'Membre de', OWNS:'Possède', POSSEDE:'Possède', LOCATED_IN:'Se trouve à', PART_OF:'Fait partie de', KNOWS:'Connaît', SIBLING_OF:'Frère ou sœur de', STUDIED_AT:'A étudié à', SCHOOLED_AT:'A étudié à', SCOLARISE_DANS:'Scolarisé·e à', FREQUENTE_CLUB_SPORTIF:'Fréquente le club', MEMBRE_DU_FOYER:'Membre du foyer', A_PARTICIPE_AU_VOYAGE:'A participé au voyage', A_RENCONTRE:'A rencontré', A_COOPTE:'A coopté', CONTIENT_EQUIPEMENT:'Contient l’équipement', RESIDE_A:'Réside à', EMIS_PAR:'Émis par', ABONNEMENT_FOURNI_PAR:'Fourni par', ABONNEMENT_PARRAINE_PAR:'Parrainé par', ACCUEILLE_EVENEMENT:'A accueilli', AIME_PLAT:'Aime le plat', AMI_D_ENFANCE:'Ami·e d’enfance de', APPAREIL_ASSOCIE_A_LOGEMENT:'Associé au logement', ATSEM_DE:'ATSEM de', A_ACCEPTE_PROPOSITION_EMPLOI:'A accepté la proposition', A_AIDE_A_OBTENIR_STAGE:'A aidé à obtenir un stage', A_CONCLU_PACS_AVEC:'A conclu un PACS avec', A_ETE_ABSENT_EVENEMENT:'Absence à l’événement', A_ETE_GARDEE_PAR:'A été gardé·e par', A_EU_LIEU_A:'A eu lieu à', A_OBTENU_TITRE:'A obtenu', A_OUVERT_COMPTE_FINANCIER:'A ouvert le compte', A_POUR_ANIMAL_DE_COMPAGNIE:'A pour animal de compagnie', A_POUR_OBJET_RENOVATION_DE:'Rénove', A_PRIS_CADEAU_POUR:'A pris un cadeau pour', A_REALISE_CROSSFIT:'A réalisé', A_REALISE_PERFORMANCE_A:'A réalisé une performance à', A_REALISE_RESULTAT_CROSSFIT:'A obtenu le résultat', A_RECU_PROPOSITION_EMPLOI:'A reçu la proposition', A_RESIDE_A:'A résidé à', A_SUIVI_FORMATION:'A suivi la formation', A_SUIVI_RECRUTEMENT_AVEC:'A suivi un recrutement avec', CLASSE_DANS_ETABLISSEMENT:'Classe de l’établissement', COMPREND:'Comprend', COMPTE_FINANCIER_AUPRES_DE:'Ouvert auprès de', CONTIENT:'Contient', CONTRIBUE_AU_CADEAU:'Contribue au cadeau', CORRESPOND_A_IDEE_CADEAU:'Correspond à l’idée cadeau', DESTINATION_DU_VOYAGE:'A pour destination', DETIENT_ABONNEMENT:'Détient l’abonnement', DIPLOME_PREPARE_A:'Préparé à', EFFECTUE_STAGE_CHEZ:'Stage chez', ENSEIGNE_DANS:'Enseigne dans', EPARGNE_DESTINEE_A:'Épargne destinée à', EST_AMI_AVEC:'Ami·e avec', EST_DECEDE_DANS_COMMUNE:'Décédé·e à', EST_DIVISION_DE:'Division de', EST_DIVORCE_DE:'Divorcé·e de', EST_FILIALE_DE:'Filiale de', EST_FRERE_OU_SOEUR_DE:'Frère ou sœur de', EST_MARIE_AVEC:'Marié·e avec', EST_MARQUE_DE:'Marque de', EST_NE_DANS_COMMUNE:'Né·e à', EST_NE_DANS_ETABLISSEMENT:'Né·e dans l’établissement', EST_PARENT_DE:'Parent de', EST_PRESTATAIRE_DE:'Prestataire de', EST_SITUE_DANS:'Situé dans', EST_SPECIALISATION_DE:'Spécialisation de', EST_UNE_IDEE_CADEAU_POUR:'Idée cadeau pour', ETAPE_ASSOCIEE_SESSION:'Associée à la session', ETAPE_PREVUE_A_LIEU:'Prévue à', EXERCE_ROLE:'Exerce le rôle', FORMATION_DISPENSEE_PAR:'Dispensée par', FOURNIT_PRESTATION_A:'Fournit une prestation à', FREQUENTE_ETABLISSEMENT:'A fréquenté l’établissement', HOMELAB_REGROUPE_PROJET:'Regroupe le projet', INTERLOCUTEUR_CLIENT_DE:'Interlocuteur client de', JOUE_UNE_PARTIE:'Joue la partie', LIE_A_PROJET:'Lié au projet', LOUE:'Loue', MAITRE_DE_STAGE_DE:'Maître de stage de', MARRAINE_DE:'Marraine de', MEMBRE_DE:'Membre de', ORGANISE:'Organise', PARRAIN_DE:'Parrain de', PARTICIPE_A:'A participé à', PARTIE_DU_JEU:'Partie du jeu', PARTIE_SUR_APPAREIL:'Jouée sur', PORTE_PROJET_PROFESSIONNEL:'Porte le projet', PRATIQUE_ACTIVITE:'Pratique', PREND_EN_CHARGE_VOYAGE:'Prend en charge le voyage', PRESTATAIRE_ASSOCIE_AU_VOYAGE:'Prestataire du voyage', PREVOIT_DEPLACEMENT:'Prévoit le voyage', PROPOSE_ACTIVITE_SPORTIVE:'Propose l’activité', PROPRIETAIRE_DE:'Propriétaire de', RESULTAT_CROSSFIT_PORTE_SUR:'Porte sur', SOUS_TRAITANT_DE:'Sous-traitant de', SUIT_CHAINE_YOUTUBE:'Suit la chaîne', TEMOIN_DE_MARIAGE_DE:'Témoin de mariage de', TRAVAILLE_SUR_PROJET:'Travaille sur le projet', UTILISE:'Utilise', VOYAGE_VISITE_ORGANISATION:'Visite l’organisation' };
   const relationLabel = type => {
+    if (type === 'EST_DOCUMENTE_PAR_ACTE') return 'Documenté par';
     if (type === 'CONNAIT') return 'Connaît';
     if (type === 'OCCUPE_POSTE') return 'Occupe un poste';
     if (Object.hasOwn(relationLabels, type)) return relationLabels[type];
@@ -53,6 +54,11 @@
     certification_source_documents: 'Documents sources',
     certification_success_date: 'Date de réussite',
     death_date: 'Date de décès',
+    death_time_local: 'Heure du décès',
+    civil_record_kind: 'Type d’acte',
+    civil_record_reference: 'Référence de l’acte',
+    civil_record_scan_url: 'Lien vers le scan',
+    civil_record_transcription: 'Transcription intégrale',
     device_capacity_litres: 'Capacité (L)',
     device_color: 'Couleur',
     device_cpu_cores: 'Cœurs du processeur',
@@ -269,6 +275,7 @@
     return bar;
   }
   kinds.professional_role = 'Rôle professionnel';
+  kinds.civil_record = 'Acte d’état civil';
   const kindLabel = kind => Object.hasOwn(kinds, kind) ? kinds[kind] : kind || 'Identité';
   const initial = name => [...(name || '?')][0].toLocaleUpperCase('fr');
   const append = (parent, ...children) => { for (const child of children) if (child) parent.append(child); return parent; };
@@ -606,6 +613,127 @@
   function attributeValue(assertion) {
     return assertion.value_display ?? attributeChoices[assertion.type]?.[assertion.value] ?? (typeof assertion.value === 'boolean' ? (assertion.value ? 'Oui' : 'Non') : String(assertion.value ?? ''));
   }
+  function documentReference(value) {
+    // Keep an identifiable citation from the note. Narrative excerpts stay in the disclosure.
+    const firstLine = value.trim().split(/\r?\n/, 1)[0]
+      .split(/https?:\/\//iu, 1)[0].replace(/^\/(?:[^/]+\/)+/u, '');
+    const [opening, following] = firstLine.split(/:\s+|(?<=[.!?])\s+(?=[\p{Lu}«])|\s+\|\s+/u);
+    const locator = /(?:\b(?:actes?|registres?|cotes?|vues?|AD\d{2,3}|INSEE|matchID)\b|\.(?:pdf|jpe?g)\b|n°\s*\d)/iu;
+    const archivePrefix = /^(?:archives\b|AD\d{2,3}\b)/iu;
+    const heading = archivePrefix.test(opening) && !/\d{4}|n°|\bvue\b/iu.test(opening) && locator.test(following ?? '')
+      ? `${opening} · ${following}` : opening;
+    const candidate = heading.split(/[,;]\s+(?:parents\b|naissance du\b|mention marginale\b|décès en marge\b)/iu, 1)[0]
+      .trim().replace(/[\s,:;.]+$/u, '');
+    const narrative = /(?:^|[^\p{L}])(?:né(?:e|s|es)?|décédé(?:e|s|es)?|domicilié(?:e|s|es)?|fils|fille|parents|mentionne|désigne)(?!\p{L})/iu;
+    if (candidate.length <= 200 && locator.test(candidate) &&
+      !narrative.test(candidate.replace(/personnes décédées/giu, ''))) return candidate;
+    const references = value.match(/(?:\bacte(?: de (?:naissance|mariage|décès))?\s+)?n°\s*\d+(?:[/-][\da-z]+)?|\bvues?\s+\d+(?:[–-]\d+)?\/\d+|\bcote\s+\d[\d\s]*[a-z]+\s*\d+/giu) || [];
+    return [...new Set(references)].slice(0, 3).join(' · ');
+  }
+  function documentSourceEntry(assertion) {
+    const article = text('article', '', 'entry');
+    article.append(documentNoteHeading(assertion));
+    appendAssertionDetails(article, assertion);
+    article.append(documentNote(assertion));
+    return article;
+  }
+  function documentNoteHeading(assertion) {
+    const citation = text('p', documentReference(attributeValue(assertion)) || 'Référence dans la note', 'document-citation');
+    return entryHeading(citation, 'assertion', assertion);
+  }
+  function documentNote(assertion, withHeading = false) {
+    const value = attributeValue(assertion);
+    const note = text('details', '', 'source document-note');
+    const transcription = text('blockquote', '');
+    let position = 0;
+    for (const match of value.matchAll(/https?:\/\/[^\s<>"«»]+/giu)) {
+      const url = match[0].replace(/[.,;]+$/u, '');
+      if (!URL.canParse(url)) continue;
+      const link = text('a', url);
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      transcription.append(value.slice(position, match.index), link);
+      position = match.index + url.length;
+    }
+    transcription.append(value.slice(position));
+    const label = withHeading && /^Relevé de décès.*INSEE/iu.test(value) ? 'Note complète · Relevé INSEE' : 'Note complète';
+    note.append(text('summary', label));
+    if (withHeading) note.append(documentNoteHeading(assertion));
+    note.append(transcription);
+    return note;
+  }
+  const civilRecordFields = ['civil_record_kind', 'civil_record_reference', 'civil_record_scan_url', 'civil_record_transcription'];
+  let civilRecordsGeneration = -1;
+  const civilRecords = new Map();
+  function loadCivilRecord(id) {
+    if (state.generation !== civilRecordsGeneration) {
+      civilRecordsGeneration = state.generation;
+      civilRecords.clear();
+    }
+    if (civilRecords.has(id)) return civilRecords.get(id);
+    const generation = state.generation;
+    const pending = (async () => {
+      const fields = new Map();
+      let cursor = '';
+      for (let page = 0; page < LIMIT.items / 50; page++) {
+        const profile = await api(`entities/${encodeURIComponent(id)}`, {limit:1, graph_limit:50, graph_cursor:cursor});
+        if (state.generation !== generation) return null;
+        if (profile.entity?.kind !== 'civil_record' || profile.entity.merged_into) return null;
+        for (const a of profile.assertions?.items ?? []) {
+          if (a.kind === 'attribute' && a.subject_id === id && civilRecordFields.includes(a.type) && !fields.has(a.type)) {
+            fields.set(a.type, attributeValue(a));
+          }
+        }
+        cursor = profile.assertions?.next_cursor;
+        if (!cursor || fields.size === civilRecordFields.length) break;
+      }
+      return fields;
+    })();
+    civilRecords.set(id, pending);
+    pending.catch(() => { if (civilRecords.get(id) === pending) civilRecords.delete(id); });
+    return pending;
+  }
+  function civilRecordTranscript(value, title) {
+    const disclosure = text('details', '', 'civil-record-transcription');
+    const summary = text('summary', 'Lire la transcription');
+    summary.setAttribute('aria-label', `Lire la transcription · ${title}`);
+    disclosure.append(summary, text('blockquote', value, 'civil-record-text'));
+    return disclosure;
+  }
+  function civilRecordEntry(id, notes) {
+    const article = text('article', '', 'entry civil-record');
+    const title = text('h4', 'Acte d’état civil', 'civil-record-title');
+    const info = text('div', '', 'civil-record-info');
+    article.append(title, info, ...notes.map(note => documentNote(note, true)));
+    const render = async () => {
+      info.replaceChildren(text('p', 'Chargement de l’acte…', 'detail-note'));
+      try {
+        const fields = await loadCivilRecord(id);
+        if (!fields || !article.isConnected) return;
+        const kind = fields.get('civil_record_kind');
+        title.textContent = kind === 'birth' ? 'Acte de naissance' : kind === 'death' ? 'Acte de décès' : 'Acte d’état civil';
+        const reference = fields.get('civil_record_reference') || state.entities.get(id)?.name;
+        info.replaceChildren();
+        if (reference) info.append(text('p', reference, 'civil-record-reference'));
+        const url = fields.get('civil_record_scan_url');
+        if (/^https:\/\//iu.test(url ?? '') && URL.canParse(url)) {
+          const scan = text('a', 'Ouvrir le scan', 'civil-record-scan');
+          scan.href = url;
+          scan.target = '_blank';
+          scan.rel = 'noopener noreferrer';
+          scan.setAttribute('aria-label', `Ouvrir le scan · ${title.textContent} (nouvel onglet)`);
+          info.append(scan);
+        }
+        const transcription = fields.get('civil_record_transcription');
+        if (transcription) info.append(civilRecordTranscript(transcription, title.textContent));
+      } catch {
+        if (article.isConnected) info.replaceChildren(text('p', 'Acte indisponible.', 'detail-note'), button('Réessayer', render, 'secondary'));
+      }
+    };
+    void render();
+    return article;
+  }
   function appendRelationEndpoints(container, relation) {
     append(container, entityLink(relation.subject_id), text('span', ' → '), entityLink(relation.object_id));
   }
@@ -654,7 +782,9 @@
     if (isAttribute && editing) {
       const summary = text('div', '', 'attribute-summary');
       const labelText = label.textContent;
-      append(summary, label, text('p', attributeValue(assertion)));
+      const value = attributeValue(assertion);
+      append(summary, label, assertion.type === 'civil_record_transcription'
+        ? civilRecordTranscript(value, 'Acte d’état civil') : text('p', value));
       article.append(entryHeading(summary, 'assertion', assertion, {label:labelText}));
       return article;
     }
@@ -667,6 +797,10 @@
     }
     if (editing) {
       appendAssertionDetails(article, assertion);
+      if (['EXERCE_ROLE', 'RESIDE_A'].includes(assertion.type)) {
+        const attestation = period(assertion, {includeLabel:!assertionProvenanceNote(assertion), showEmpty:false});
+        if (attestation) article.append(text('p', attestation, 'period'));
+      }
       append(article, assertionActions(assertion));
     } else {
       const note = assertionProvenanceNote(assertion);
@@ -797,7 +931,9 @@
     top.append(button('Fermer', () => setPanel('detail', false), 'quiet'));
     readingContext.append(text('p', temporal.filter ? 'Sélection par chevauchement des périodes déclarées.' : 'Informations enregistrées, toutes périodes.', 'detail-note'));
     const visibleAssertions = profile.assertions.filter(timeVisible), visibleMemories = profile.memories.filter(timeVisible);
-    const attributes = visibleAssertions.filter(a => a.kind === 'attribute'); const relations = visibleAssertions.filter(a => a.kind === 'relation');
+    const attributes = visibleAssertions.filter(a => a.kind === 'attribute' && a.type !== 'document_source_references');
+    const documentSources = visibleAssertions.filter(a => a.kind === 'attribute' && a.type === 'document_source_references');
+    const relations = visibleAssertions.filter(a => a.kind === 'relation');
     if (temporal.filter) intro.append(text('p', `${temporalCaption()} · ${profile.assertions.length - visibleAssertions.length} assertions et ${profile.memories.length - visibleMemories.length} souvenirs hors sélection dans les pages chargées.`, 'time-badge'));
     const attributesSection = detailSection('Attributs', attributes, assertionEntry, 'Aucun attribut dans les pages chargées.');
     const relationSection = detailSection('Relations explicites', relations, assertionEntry, 'Aucune relation explicite dans les pages chargées.'); relationSection.dataset.pageSection = 'assertions'; relationSection.querySelector('h3').tabIndex = -1;
@@ -812,6 +948,20 @@
     }
     const partial = Boolean(profile.assertionCursor || profile.memoryCursor || profile.assertionBudgetHit || profile.memoryBudgetHit); (partial ? intro : readingContext).append(text('p', partial ? (profile.assertionBudgetHit || profile.memoryBudgetHit ? 'Fiche partielle : limite de lecture atteinte.' : 'Fiche partielle : d’autres pages sont disponibles.') : 'Toutes les pages de cette fiche sont chargées.', 'detail-note'));
     const sections = [[attributesSection, attributes.length], [relationSection, relations.length], [memoriesSection, visibleMemories.length]];
+    const actIds = new Set(relations.filter(a => a.type === 'EST_DOCUMENTE_PAR_ACTE' && a.subject_id === entity.id).map(a => a.object_id));
+    const sourceEntries = [
+      ...[...actIds].map(id => ({
+        render: () => civilRecordEntry(id, documentSources.filter(note => note.context_id === id)),
+      })),
+      ...documentSources.filter(note => !actIds.has(note.context_id)).map(note => ({
+        render: () => documentSourceEntry(note),
+      })),
+    ];
+    if (sourceEntries.length) {
+      const documentsSection = detailSection(attributeLabel('document_source_references'), sourceEntries, entry => entry.render());
+      documentsSection.classList.add('document-sources');
+      sections.splice(1, 0, [documentsSection, sourceEntries.length]);
+    }
     if (innerWidth <= 700) sections.sort((a,b) => Number(b[1] > 0) - Number(a[1] > 0));
     $('detail').replaceChildren(top, intro, ...sections.map(([section]) => section), recentSection({...profile, assertions:visibleAssertions, memories:visibleMemories}));
   }

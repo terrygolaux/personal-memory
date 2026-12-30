@@ -195,6 +195,19 @@ func prepareAssertion(a AssertionWrite, now time.Time) (Assertion, error) {
 	return Assertion{ID: r.ID, Kind: a.Kind, Type: a.Type, SubjectID: a.SubjectID, ObjectID: a.ObjectID, Value: a.Value, Properties: a.Properties, ContextID: a.ContextID, PeriodLabel: a.PeriodLabel, ValidFrom: a.ValidFrom, ValidTo: a.ValidTo, TimeStart: r.TimeStart, TimeEnd: r.TimeEnd, Version: 1, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, Source: a.Source}, nil
 }
 
+const civilRecordTranscriptionType = "civil_record_transcription"
+const civilRecordTranscriptionLimit = 16000
+
+func validateGraphAttributeValue(value any, definition GraphType) error {
+	if definition.Name == civilRecordTranscriptionType && definition.ValueType == "string" {
+		if transcript, ok := value.(string); !ok || !textValid(transcript, civilRecordTranscriptionLimit) {
+			return Fail("INVALID_VALUE", "Transcription must be text of at most 16,000 UTF-8 bytes.")
+		}
+		return nil
+	}
+	return validateGraphValue(value, definition.ValueType)
+}
+
 func validateGraphValue(value any, kind string) error {
 	valid := false
 	switch v := value.(type) {

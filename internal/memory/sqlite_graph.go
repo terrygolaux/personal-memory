@@ -322,8 +322,21 @@ func validateAssertionReferences(ctx context.Context, tx *sql.Tx, owner string, 
 		if !slices.Contains(d.ObjectKinds, object.Kind) {
 			return Fail("TYPE_MISMATCH", "Object kind does not match this relation type.")
 		}
-	} else if err = validateGraphValue(a.Value, d.ValueType); err != nil {
+	} else if err = validateGraphAttributeValue(a.Value, d); err != nil {
 		return err
+	}
+	if a.Kind == "attribute" && a.Type == civilRecordTranscriptionType {
+		var duplicate bool
+		err = tx.QueryRowContext(ctx, `SELECT EXISTS(
+			SELECT 1 FROM graph_assertions WHERE owner=? AND subject_id=? AND kind='attribute'
+			AND type_name=? AND id<>?
+		)`, owner, a.SubjectID, a.Type, a.ID).Scan(&duplicate)
+		if err != nil {
+			return err
+		}
+		if duplicate {
+			return Fail("DUPLICATE_TRANSCRIPTION", "An act can have one transcription. Correct the existing attribute instead.")
+		}
 	}
 	if a.ContextID != "" {
 		if _, err = entityLookup(ctx, tx, owner, a.ContextID); err != nil {
@@ -601,10 +614,10 @@ func (s *SQLite) reviseAssertion(ctx context.Context, owner string, w AssertionR
 				}
 			}
 		}
+		a.ID, a.CreatedAt, a.Version = old.ID, old.CreatedAt, old.Version
 		if err = validateAssertionReferences(ctx, tx, owner, a, true); err != nil {
 			return Assertion{}, err
 		}
-		a.ID, a.CreatedAt, a.Version = old.ID, old.CreatedAt, old.Version
 		// The replacement source supports the correction, not the initial fact.
 		// writeAssertion preserves it separately as change_source.
 		a.Source = old.Source

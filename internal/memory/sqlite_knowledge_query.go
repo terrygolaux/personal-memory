@@ -267,7 +267,7 @@ func planKnowledge(ctx context.Context, tx *sql.Tx, owner string, q KnowledgeQue
 				if d.Category != "attribute" {
 					return p, Fail("INVALID_VALUE", "Value filters require attributes.")
 				}
-				if e := validateGraphValue(comparison.Value, d.ValueType); e != nil {
+				if e := validateGraphAttributeValue(comparison.Value, d); e != nil {
 					return p, e
 				}
 			}

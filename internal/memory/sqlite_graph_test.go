@@ -518,3 +518,35 @@ func TestGraphFailedCorrectionIsAtomicAndResponsesAreBounded(t *testing.T) {
 		t.Fatal("broken graph foreign keys")
 	}
 }
+
+func TestCivilRecordStoresOneLongTranscription(t *testing.T) {
+	s := sqliteTestStore(t, filepath.Join(t.TempDir(), "memory.sqlite"))
+	ctx := context.Background()
+	const owner = "owner"
+	graphType(t, s, owner, GraphType{Category: "entity", Name: "civil_record", Description: "Acte fictif"})
+	graphType(t, s, owner, GraphType{Category: "attribute", Name: civilRecordTranscriptionType, Description: "Transcription intégrale", SubjectKinds: []string{"civil_record"}, ValueType: "string"})
+	act := graphEntity(t, s, owner, "civil_record", "Acte fictif numéro 1")
+	source := Source{OriginalText: "Acte fictif pour le test."}
+	initial := strings.Repeat("Ligne avec accents et témoins.\n", 200)
+	write := AssertionWrite{RequestKey: UUID(), Kind: "attribute", Type: civilRecordTranscriptionType, SubjectID: act.ID, Value: initial, Source: source}
+	saved, err := s.RememberAssertion(ctx, owner, write)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write.RequestKey = UUID()
+	write.Value = "Une autre version."
+	if _, err := s.RememberAssertion(ctx, owner, write); Code(err) != "DUPLICATE_TRANSCRIPTION" {
+		t.Fatalf("seconde transcription du même acte : %v", err)
+	}
+	write.RequestKey = UUID()
+	write.Value = initial + "[Lecture incertaine.]"
+	edited, err := s.ReviseAssertion(ctx, owner, AssertionRevision{ID: saved.ID, RequestKey: write.RequestKey, ExpectedVersion: saved.Version, Replacement: write})
+	if err != nil || edited.Value != write.Value {
+		t.Fatalf("correction de la transcription : %v", err)
+	}
+	write.RequestKey = UUID()
+	write.Value = strings.Repeat("é", 8001)
+	if _, err := s.ReviseAssertion(ctx, owner, AssertionRevision{ID: saved.ID, RequestKey: write.RequestKey, ExpectedVersion: edited.Version, Replacement: write}); Code(err) != "INVALID_VALUE" {
+		t.Fatalf("transcription hors limite : %v", err)
+	}
+}
