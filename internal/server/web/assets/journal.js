@@ -31,15 +31,16 @@
     navigate(`${String(year).padStart(4,'0')}-${String(d.getUTCMonth()+1).padStart(2,'0')}`,'',true);
   }
   function parameters(cursor='') {
-    return {q:$('journal-query').value.trim(), entity_id:j.person?.id || '', tag:j.tag, kind:$('journal-kind').value, from:j.from, to:j.to, period:j.period, focus:j.focus, calendar_month:j.month, cursor, limit:30};
+    return {q:$('journal-query').value.trim(), entity_id:j.person?.id || '', tag:j.tag, kind:$('journal-kind').value, content:$('journal-content').value, from:j.from, to:j.to, period:j.period, focus:j.focus, calendar_month:j.month, cursor, limit:30};
   }
   function closeCalendar(focus=false) {
     $('journal').classList.remove('calendar-open'); $('journal-toggle-calendar').setAttribute('aria-expanded','false');
     if (focus) $('journal-toggle-calendar').focus();
   }
+  const isDocumentary=tags=>(tags || []).some(tag=>tag.normalize('NFC').toLocaleLowerCase('fr')==='documentaire');
   function navigate(period, focus='', keepCalendar=false) {
     if(!ui.canNavigate()) return;
-    j.period=period; j.focus=focus; j.selectedDate=focus;
+    j.period=period; j.focus=focus; j.selectedDate=focus.length===10?focus:'';
     if (/^\d{4}-\d{2}$/.test(period)) j.month=period;
     else if(/^\d{4}$/.test(period)) j.month=`${period}-${j.month.slice(5) || currentMonth().slice(5)}`;
     if (keepCalendar) document.querySelector('.journal-main').scrollTop=0;
@@ -54,8 +55,8 @@
   function renderFilterLabels() {
     $('journal-person-label').textContent = j.person ? j.person.name || 'Personne sélectionnée' : 'Toutes les personnes';
     $('journal-tag-label').textContent = j.tag || 'Tous les tags';
-    const kind=$('journal-kind'), range=[j.from && `À partir de ${j.from}`,j.to && `Jusqu’au ${j.to}`].filter(Boolean).join(' · ');
-    const values=[j.person && $('journal-person-label').textContent,j.tag,kind.value && kind.selectedOptions[0]?.textContent,range].filter(Boolean);
+    const kind=$('journal-kind'), content=$('journal-content'), range=[j.from && `À partir de ${j.from}`,j.to && `Jusqu’au ${j.to}`].filter(Boolean).join(' · ');
+    const values=[j.person && $('journal-person-label').textContent,j.tag,kind.value && kind.selectedOptions[0]?.textContent,content.value!=='lived' && content.selectedOptions[0]?.textContent,range].filter(Boolean);
     $('journal-advanced-label').textContent=values.length ? `Filtres (${values.length})` : 'Filtres';
     $('journal-filter-values').replaceChildren(...values.map(value=>ui.text('span',value,'journal-filter-value')));
     $('journal-filter-summary').hidden=!values.length && !$('journal-query').value.trim() && !j.period;
@@ -124,6 +125,11 @@
       $('journal-person-status').textContent=$('journal-people').children.length?'':'Aucune personne trouvée.';
     } catch(error) { if(request===j.peopleRequest && error.name!=='AbortError') $('journal-person-status').textContent=error.message; }
   }
+  // Souvenirs du mois affiché dont le jour est inconnu : total du mois moins les jours précis.
+  function daylessCount(page) {
+    const total=page?.buckets?.find(bucket=>bucket.date===page.calendar_month)?.count || 0;
+    return total-Object.values(page?.days || {}).reduce((sum,count)=>sum+count,0);
+  }
   function renderCalendar() {
     if (!j.month) j.month=currentMonth();
     const today=currentDate();
@@ -144,6 +150,11 @@
       if (date===today) {b.classList.add('is-today');b.setAttribute('aria-label',`${dateLabel(date)} · Aujourd’hui · ${n} souvenir${n>1?'s':''}`);}
       if(n) b.classList.add('has-memories'); calendar.append(b);
     }
+    const dayless=$('journal-dayless'), unknown=j.page?.calendar_month===j.month ? daylessCount(j.page) : 0;
+    dayless.hidden=!unknown;
+    dayless.replaceChildren(ui.text('span','Jour non précisé'),ui.text('span',String(unknown)));
+    dayless.setAttribute('aria-label',`${dateLabel(j.month)} · ${unknown} souvenir${unknown>1?'s':''}`);
+    dayless.setAttribute('aria-pressed',String(j.focus===j.month));
     const lastMonth=buckets.map(bucket=>bucket.date).filter(date=>date.length===7).sort().at(-1);
     const jump=$('journal-last-month');
     jump.hidden=!lastMonth || lastMonth===j.month || Object.values(j.page?.days || {}).some(count=>count>0);
@@ -252,7 +263,7 @@
     textField.firstChild.replaceWith(ui.text('span',textField.firstChild.textContent,'journal-create-text-label'));
     model.input.placeholder='Écrivez votre souvenir…';
     fields.append(textField,details);
-    const clearingFilters=!!($('journal-query').value.trim() || $('journal-kind').value || j.person || j.tag || $('journal-from').value.trim() || $('journal-to').value.trim());
+    const clearingFilters=!!($('journal-query').value.trim() || $('journal-kind').value || $('journal-content').value!=='lived' || j.person || j.tag || $('journal-from').value.trim() || $('journal-to').value.trim());
     const filterMessage=clearingFilters ? 'L’ajout effacera les filtres du Journal.' : '';
     const status=ui.text('p','','journal-edit-status');status.setAttribute('role','status');
     const feedback=(message,tone='info')=>{status.textContent=message || filterMessage;status.dataset.tone=tone;};
@@ -314,6 +325,8 @@
       document.querySelector('.journal-main').scrollTop=edit.scrollTop;$('journal-add').focus({preventScroll:true});
       if(!record) return;
       clearFilters();
+      // Show what was just added, even when its tag leaves it out of the default thread.
+      if(isDocumentary(record.tags)) { $('journal-content').value='';renderFilterLabels(); }
       const raw=record.occurred_at || '';
       const date=/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(raw)?raw:raw?new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(raw)):'';
       j.period=date.length>=7?date.slice(0,7):date || 'undated';j.focus=date.length===10?date:'';
@@ -555,7 +568,7 @@
     const parametersNow=parameters(cursor);
     const entries=$('journal-entries'); entries.setAttribute('aria-busy','true');
     if(!options.retain) { entries.replaceChildren(); for(let i=0;i<3;i++) { const skeleton=ui.text('div','','journal-skeleton'); skeleton.setAttribute('aria-hidden','true'); entries.append(skeleton); } }
-    $('journal-status').textContent='Chargement des souvenirs…'; $('journal-newer').hidden=true; $('journal-older').hidden=true;
+    $('journal-status').textContent='Chargement des souvenirs…'; $('journal-newer').hidden=true; $('journal-older').hidden=true; $('journal-show-documentary').hidden=true;
     try {
       const page=await ui.api('journal',parametersNow,controller.signal);
       if(request!==j.request || !j.active) return;
@@ -565,7 +578,10 @@
       j.month=page.calendar_month || j.month || currentMonth();
       $('journal-period-heading').textContent=j.period==='undated'?'Sans date':j.period.length===7?monthLabel(j.period):j.period?dateLabel(j.period):'Tous les souvenirs datés';
       const n=page.total; $('journal-status').textContent=`${n} souvenir${n>1?'s':''} · ${page.items.length} affiché${page.items.length>1?'s':''}`;
-      if(j.focus && !page.days[j.focus]) $('journal-status').textContent+=` · Aucun souvenir le ${dateLabel(j.focus)}. Les souvenirs précédents restent accessibles.`;
+      if(j.focus.length===7) { if(!daylessCount(page)) $('journal-status').textContent+=` · Aucun souvenir sans jour précis en ${monthLabel(j.focus).toLocaleLowerCase('fr')}.`; }
+      else if(j.focus && !page.days[j.focus]) $('journal-status').textContent+=` · Aucun souvenir le ${dateLabel(j.focus)}. Les souvenirs précédents restent accessibles.`;
+      const hidden=page.hidden_count || 0, reveal=$('journal-show-documentary');
+      reveal.hidden=!hidden; reveal.textContent=hidden ? `Afficher ${hidden} documentaire${hidden>1?'s':''} masqué${hidden>1?'s':''}` : '';
       renderCalendar(); renderEntries(page);
       $('journal-newer').hidden=!page.previous_cursor; $('journal-older').hidden=!page.next_cursor;
       if(options.retain) {
@@ -612,7 +628,7 @@
     for(const id of ['journal-entries','journal-people','journal-calendar','journal-months','journal-year']) $(id).replaceChildren();
     for(const id of ['journal-status','journal-person-status','journal-month-heading']) $(id).textContent='';
     $('journal-filter-summary').hidden=true; $('journal-period-heading').textContent='Tous les souvenirs datés'; $('journal-undated').textContent='Sans date';
-    $('journal-newer').hidden=true; $('journal-older').hidden=true;
+    $('journal-newer').hidden=true; $('journal-older').hidden=true; $('journal-show-documentary').hidden=true; $('journal-dayless').hidden=true;
     renderFilterLabels();
     for(const id of ['journal-advanced','journal-person-picker','journal-tag-picker','journal-range'])$(id).open=false;
     tagSuggestions?.clear(); closeCalendar();
@@ -627,9 +643,17 @@
       if(month){$('journal-next-month').focus();navigate(month,'',true);}
     });
     $('journal-year').addEventListener('change',()=>navigate(`${$('journal-year').value}-${j.month.slice(5)}`,'',true));
+    $('journal-dayless').addEventListener('click',()=>navigate(j.month,j.month));
     $('journal-all').addEventListener('click',()=>navigate('')); $('journal-undated').addEventListener('click',()=>navigate('undated'));
     $('journal-newer').addEventListener('click',()=>load(j.page?.previous_cursor,true)); $('journal-older').addEventListener('click',()=>load(j.page?.next_cursor,true));
-    $('journal-kind').addEventListener('change',applyFilters);
+    for (const id of ['journal-kind','journal-content']) $(id).addEventListener('change',applyFilters);
+    // Keep the month being read and the way back in view: only the content filter changes.
+    $('journal-show-documentary').addEventListener('click',()=>{
+      if(!ui.canNavigate()) return;
+      $('journal-content').value=''; renderFilterLabels();
+      $('journal-reset-filters').focus({preventScroll:true}); document.querySelector('.journal-main').scrollTop=0;
+      load();
+    });
     $('journal-query').addEventListener('input',()=>{clearTimeout(j.timer); j.initialized=false; j.request++; j.controller?.abort(); j.timer=setTimeout(applyFilters,250);});
     $('journal-query').addEventListener('compositionend',applyFilters);
     $('journal-filters').addEventListener('submit',event=>{event.preventDefault();applyFilters();});

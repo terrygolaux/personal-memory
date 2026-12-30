@@ -24,7 +24,7 @@ npm run test:web:e2e
 
 `web-tests/e2e/server.sh`, lancé par Playwright, compile `internal/testsupport/webfixture` et `internal/testsupport/graphdev` dans un dossier temporaire privé, crée la base fictive, puis démarre le harnais en écriture sur `127.0.0.1:13111` (variable `WEB_E2E_PORT`). Le dossier est supprimé à l’arrêt. `global-setup.cjs` ouvre la session avec le ticket écrit dans `.e2e/server.json` et l’enregistre pour tous les tests.
 
-La base contient une famille sur trois générations (famille Exemple), des collègues reliés par une relation à propriétés typées, des lieux et un appareil, un foyer, trois cadeaux, une personne aux informations incomplètes ou contradictoires (Nadia Voisine) et 47 souvenirs (dates au jour, au mois, à l’année, sans date, avec tags). Tout nouveau parcours s’appuie de préférence sur ces données ; compléter `webfixture` si besoin.
+La base contient une famille sur trois générations (famille Exemple), des collègues reliés par une relation à propriétés typées, des lieux et un appareil, un foyer, trois cadeaux, une personne aux informations incomplètes ou contradictoires (Nadia Voisine) et 48 souvenirs (dates au jour, au mois, à l’année, sans date, avec tags). Tout nouveau parcours s’appuie de préférence sur ces données ; compléter `webfixture` si besoin.
 
 Les tests partagent la base et s’exécutent un par un. Un test qui écrit crée ses propres données avec un nom unique (`unique()`), ou nettoie ce qu’il modifie, sans changer les données lues par les autres tests. La fixture commune (`fixtures.cjs`) fait échouer un test si la page lève une erreur JavaScript.
 
