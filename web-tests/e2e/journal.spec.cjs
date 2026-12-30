@@ -83,6 +83,32 @@ test('les filtres avancés restreignent la nature des souvenirs', async ({ page 
   await expect(entries(page)).toHaveCount(30);
 });
 
+test('le documentaire reste hors du fil jusqu’à ce qu’on l’affiche', async ({ page }) => {
+  await openJournal(page);
+  const documentary = entries(page).filter({ hasText: 'Acte fictif de 1845' });
+  await expect(documentary).toHaveCount(0);
+  await page.locator('#journal-months').getByRole('button', { name: /Novembre/ }).click();
+  await settled(page);
+  const reveal = page.getByRole('button', { name: 'Afficher 1 documentaire masqué' });
+  await reveal.click();
+  await settled(page);
+  await expect(documentary).toHaveCount(1);
+  await expect(page.locator('#journal-period-heading')).toHaveText('Novembre 2026');
+  await expect(page.locator('#journal-show-documentary')).toBeHidden();
+  await expect(page.locator('#journal-reset-filters')).toBeInViewport();
+  await expect(page.locator('#journal-reset-filters')).toBeFocused();
+  await page.locator('#journal-advanced > summary').click();
+  await page.locator('#journal-content').selectOption('documentary');
+  await settled(page);
+  await expect(texts(page)).toHaveText(['Acte fictif de 1845 retrouvé aux archives.']);
+  await page.locator('#journal-reset-filters').click();
+  await settled(page);
+  await expect(page.locator('#journal-content')).toHaveValue('lived');
+  await expect(documentary).toHaveCount(0);
+  await openJournal(page, '&tag=documentaire');
+  await expect(documentary).toHaveCount(1);
+});
+
 test('les souvenirs sans date ont leur propre accès', async ({ page }) => {
   await openJournal(page);
   await page.locator('#journal-undated').click();
@@ -96,6 +122,36 @@ test('le calendrier rejoint un mois', async ({ page }) => {
   await settled(page);
   await expect(entries(page).first()).toContainText('Souvenir ancien entièrement fictif numéro 28.');
   await expect(page.locator('#journal-entries')).not.toContainText('Balade au bord de la Loire');
+});
+
+test('le calendrier rejoint les souvenirs du mois dont le jour est inconnu', async ({ page }) => {
+  await openJournal(page);
+  const dayless = page.locator('#journal-dayless');
+  await expect(dayless).toHaveText('Jour non précisé1');
+  await expect(dayless).toHaveAttribute('aria-pressed', 'false');
+  await dayless.click();
+  await settled(page);
+  await expect(dayless).toHaveAttribute('aria-pressed', 'true');
+  await expect(texts(page)).toHaveText(['Félix a repris ses cours de piano.']);
+  await expect(page.locator('#journal-entries h3')).toBeFocused();
+  await expect(page.locator('#journal-status')).not.toContainText('Aucun souvenir');
+  // Les jours précis du mois restent accessibles au-dessus.
+  await page.locator('#journal-newer').click();
+  await settled(page);
+  await expect(page.locator('#journal-entries')).toContainText('Balade au bord de la Loire');
+  await page.locator('#journal-calendar').getByRole('button', { name: /^14 novembre/ }).click();
+  await settled(page);
+  await expect(dayless).toHaveAttribute('aria-pressed', 'false');
+  // Le bouton suit les filtres et disparaît quand le mois n’en contient pas.
+  await searchJournal(page, 'balade');
+  await expect(dayless).toBeHidden();
+  await searchJournal(page, 'piano');
+  await expect(dayless).toBeVisible();
+  await openJournal(page);
+  await expect(dayless).toBeVisible();
+  await page.locator('#journal-prev-month').click();
+  await settled(page);
+  await expect(dayless).toBeHidden();
 });
 
 test('créer, corriger puis supprimer un souvenir', async ({ page }) => {
@@ -140,6 +196,18 @@ test('créer, corriger puis supprimer un souvenir', async ({ page }) => {
   await page.reload();
   await settled(page);
   await expect(entries(page).filter({ hasText: corrected })).toHaveCount(0);
+});
+
+test('@mobile les filtres fermés restent alignés sur petit écran', async ({ page }, { project }) => {
+  await openJournal(page);
+  await page.locator('#journal-advanced > summary').click();
+  const box = selector => page.locator(selector).boundingBox();
+  const [person, tag] = [await box('#journal-person-label'), await box('#journal-tag-label')];
+  expect(tag.y).toBeCloseTo(person.y, 0);
+  expect(tag.height).toBeCloseTo(person.height, 0);
+  if (project.name !== 'mobile') return;
+  const [content, range] = [await box('#journal-content'), await box('#journal-range > summary')];
+  expect(range.width).toBeCloseTo(content.width, 0);
 });
 
 test('@mobile le calendrier s’ouvre en panneau sur petit écran', async ({ page }, { project }) => {

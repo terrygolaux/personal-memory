@@ -183,6 +183,7 @@ func main() {
 	s.memory("decision", "2026", "Une décision dont seule l’année est connue.", nil, alice)
 	s.memory("fact", "", "Souvenir sans date connue au sujet de Gaston.", nil, gaston)
 	s.memory("event", "1985-06-01", "Mariage d’Alice et David à Nantes fictive.", []string{"famille"}, alice, david, nantes)
+	s.memory("fact", "2026-11-13", "Acte fictif de 1845 retrouvé aux archives.", []string{"documentaire"})
 	for i := 1; i <= 40; i++ {
 		s.memory("event", fmt.Sprintf("2026-10-%02d", (i-1)%28+1), fmt.Sprintf("Souvenir ancien entièrement fictif numéro %d.", i), nil)
 	}

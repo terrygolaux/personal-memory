@@ -214,7 +214,16 @@ func TestJournalDayJumpAndValidation(t *testing.T) {
 	if err != nil || p.Items[0].JournalDate != "2026-11-06" {
 		t.Fatal("newer page missing", p, err)
 	}
-	for _, bad := range []JournalQuery{{Period: "today"}, {Period: "2026-02-31"}, {Period: "2026-11", Focus: "2026-12-01"}, {Period: "2026-02", Focus: "2026-02-30"}, {From: "2026-12", To: "2026-01"}, {Kind: "assertion"}, {Limit: 51}, {EntityID: "invented"}, {Cursor: "bad"}} {
+	for _, date := range []string{"2026-11", "2026-11", "2026-10-31", "2026"} {
+		if _, err := s.Remember(ctx, "owner", "event", Write{RequestKey: UUID(), Text: "Souvenir fictif", OccurredAt: date, Source: Source{OriginalText: "Source fictive"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p, err = s.Journal(ctx, "owner", JournalQuery{Period: "2026-11", Focus: "2026-11", Limit: 5})
+	if err != nil || len(p.Items) != 2 || p.Items[0].JournalDate != "2026-11" || p.Items[1].JournalDate != "2026-11" || p.Total != 11 || p.PreviousCursor == "" || p.NextCursor != "" {
+		t.Fatal("month jump must reach only its dayless memories, after the days", p, err)
+	}
+	for _, bad := range []JournalQuery{{Period: "2026-11", Focus: "2026-10"}, {Period: "2026", Focus: "2026"}, {Focus: "2026-11"}, {Period: "today"}, {Period: "2026-02-31"}, {Period: "2026-11", Focus: "2026-12-01"}, {Period: "2026-02", Focus: "2026-02-30"}, {From: "2026-12", To: "2026-01"}, {Kind: "assertion"}, {Limit: 51}, {EntityID: "invented"}, {Cursor: "bad"}} {
 		if _, err := s.Journal(ctx, "owner", bad); err == nil {
 			t.Fatal("invalid journal query accepted", bad)
 		}
@@ -224,5 +233,44 @@ func TestJournalDayJumpAndValidation(t *testing.T) {
 		if err != nil || date != test.want {
 			t.Fatal("Paris precision", test, date, err)
 		}
+	}
+}
+
+func TestJournalLeavesDocumentaryMemoriesOut(t *testing.T) {
+	s := sqliteTestStore(t, filepath.Join(t.TempDir(), "journal.sqlite"))
+	ctx := context.Background()
+	for _, m := range []struct {
+		text, date string
+		tags       []string
+	}{
+		{"Balade fictive", "2026-11-14", []string{"administratif"}},
+		{"Acte fictif", "2026-11-13", []string{"Documentaire", "généalogie"}},
+		{"Facture fictive", "2026-10-02", []string{"documentaire"}},
+		{"Note fictive sans date", "", []string{"documentaire"}},
+	} {
+		if _, err := s.Remember(ctx, "owner", "fact", Write{RequestKey: UUID(), Text: m.text, OccurredAt: m.date, Tags: m.tags, Source: Source{OriginalText: m.text}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		name                           string
+		q                              JournalQuery
+		total, hidden, undated, months int
+	}{
+		{"all", JournalQuery{}, 3, 0, 1, 2},
+		{"lived", JournalQuery{Content: "lived"}, 1, 2, 0, 1},
+		{"lived month", JournalQuery{Content: "lived", Period: "2026-11"}, 1, 1, 0, 1},
+		{"lived undated", JournalQuery{Content: "lived", Period: "undated"}, 0, 1, 0, 1},
+		{"lived search", JournalQuery{Content: "lived", Text: "acte"}, 0, 1, 0, 0},
+		{"documentary", JournalQuery{Content: "documentary"}, 2, 0, 1, 2},
+		{"explicit tag", JournalQuery{Content: "lived", Tag: "DOCUMENTAIRE"}, 2, 0, 1, 2},
+	} {
+		p, err := s.Journal(ctx, "owner", tc.q)
+		if err != nil || p.Total != tc.total || len(p.Items) != tc.total || p.HiddenCount != tc.hidden || p.UndatedCount != tc.undated || len(p.Buckets) != tc.months {
+			t.Fatal(tc.name, JSON(p), err)
+		}
+	}
+	if _, err := s.Journal(ctx, "owner", JournalQuery{Content: "other"}); Code(err) != "INVALID_QUERY" {
+		t.Fatal("invalid content accepted", err)
 	}
 }

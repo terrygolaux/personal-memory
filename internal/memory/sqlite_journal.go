@@ -57,9 +57,9 @@ func sqliteJournal(ctx context.Context, tx *sql.Tx, owner string, q JournalQuery
 	}
 	// Summaries span the filtered corpus, not just the displayed page. Read only
 	// small metadata; hydrate the bounded page afterwards in the same snapshot.
-	query := "SELECT m.id,COALESCE(json_extract(m.payload,'$.occurred_at'),'') FROM memories m"
+	query := "SELECT m.id,COALESCE(json_extract(m.payload,'$.occurred_at'),'')," + sqliteMemoryTagCondition + " FROM memories m"
 	conditions := []string{"m.owner=?"}
-	args := []any{owner}
+	args := []any{memoryTagKey(DocumentaryTag), owner}
 	if q.Text != "" {
 		query += " JOIN memory_fts ON memory_fts.rowid=m.rowid"
 		conditions = append(conditions, "memory_fts MATCH ?")
@@ -93,15 +93,20 @@ func sqliteJournal(ctx context.Context, tx *sql.Tx, owner string, q JournalQuery
 			return out, err
 		}
 		var id, rawDate string
-		if err := rows.Scan(&id, &rawDate); err != nil {
+		var documentary bool
+		if err := rows.Scan(&id, &rawDate, &documentary); err != nil {
 			return out, err
 		}
+		if q.Content == "documentary" && !documentary {
+			continue
+		}
+		hidden := q.Content == "lived" && documentary
 		date, start, end, err := journalDate(rawDate)
 		if err != nil {
 			return out, err
 		}
 		if date == "" {
-			if from == "" && to == "" {
+			if from == "" && to == "" && !hidden {
 				out.UndatedCount++
 			}
 			// An undated memory cannot establish membership of a date range.
@@ -116,13 +121,19 @@ func sqliteJournal(ctx context.Context, tx *sql.Tx, owner string, q JournalQuery
 			if len(bucket) > 7 {
 				bucket = bucket[:7]
 			}
-			buckets[bucket]++
-			if len(date) == 10 {
-				out.Days[date]++
+			if !hidden {
+				buckets[bucket]++
+				if len(date) == 10 {
+					out.Days[date]++
+				}
 			}
 			if q.Period == "undated" || (len(q.Period) == 4 && date != q.Period) || (len(q.Period) == 7 && !strings.HasPrefix(date, q.Period)) {
 				continue
 			}
+		}
+		if hidden {
+			out.HiddenCount++
+			continue
 		}
 		// Civil grouping sorts partial dates after the precise dates of their
 		// month/year, without pretending that November means November 1st.

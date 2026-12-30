@@ -533,7 +533,7 @@ func (b *graphWeb) api(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case r.URL.Path == "/graph/api/journal":
-		q, err := graphParams(r, "q", "entity_id", "tag", "kind", "from", "to", "period", "focus", "calendar_month", "cursor", "limit")
+		q, err := graphParams(r, "q", "entity_id", "tag", "kind", "content", "from", "to", "period", "focus", "calendar_month", "cursor", "limit")
 		if err != nil {
 			graphResult(w, nil, err)
 			return
@@ -548,7 +548,7 @@ func (b *graphWeb) api(w http.ResponseWriter, r *http.Request) {
 			graphError(w, 501, "UNSUPPORTED")
 			return
 		}
-		page, err := reader.Journal(ctx, b.c.Subject, memory.JournalQuery{Text: q.Get("q"), EntityID: q.Get("entity_id"), Tag: q.Get("tag"), Kind: q.Get("kind"), From: q.Get("from"), To: q.Get("to"), Period: q.Get("period"), Focus: q.Get("focus"), CalendarMonth: q.Get("calendar_month"), Cursor: q.Get("cursor"), Limit: limit})
+		page, err := reader.Journal(ctx, b.c.Subject, memory.JournalQuery{Text: q.Get("q"), EntityID: q.Get("entity_id"), Tag: q.Get("tag"), Kind: q.Get("kind"), Content: q.Get("content"), From: q.Get("from"), To: q.Get("to"), Period: q.Get("period"), Focus: q.Get("focus"), CalendarMonth: q.Get("calendar_month"), Cursor: q.Get("cursor"), Limit: limit})
 		graphResult(w, page, err)
 	case r.URL.Path == "/graph/api/journal/tags":
 		q, err := graphParams(r, "q")

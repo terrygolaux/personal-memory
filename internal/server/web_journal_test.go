@@ -57,7 +57,7 @@ func TestJournalBrowserAPI(t *testing.T) {
 	if r.Code != 200 || json.Unmarshal(r.Body.Bytes(), &page) != nil || page.Total != 1 || len(page.Items) != 1 || page.CalendarMonth != "2026-12" || len(page.Days) != 0 {
 		t.Fatal("independent calendar month", r.Code, r.Body)
 	}
-	for _, query := range []string{"?limit=51", "?kind=assertion", "?q=a&q=b", "?entity_id=invented", "?from=tomorrow", "?period=2026-11&focus=2026-12-01", "?calendar_month=2026", "?calendar_month=2026-13", "?calendar_month=2026-11-01", "?cursor=foreign", "?unknown=x"} {
+	for _, query := range []string{"?limit=51", "?kind=assertion", "?content=other", "?q=a&q=b", "?entity_id=invented", "?from=tomorrow", "?period=2026-11&focus=2026-12-01", "?calendar_month=2026", "?calendar_month=2026-13", "?calendar_month=2026-11-01", "?cursor=foreign", "?unknown=x"} {
 		if r := graphRequest(b, "GET", "/graph/api/journal"+query, cookie); r.Code != 400 {
 			t.Fatal("invalid query", query, r.Code)
 		}
