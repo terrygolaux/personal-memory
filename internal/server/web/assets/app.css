@@ -731,6 +731,17 @@ label[for=search-sort] { margin-top:12px; }
   display:block;
   margin-top:5px;
 }
+.document-citation {
+  font-weight:600;
+}
+.document-note summary,
+.document-note blockquote a {
+  color:var(--primary);
+  text-underline-offset:3px;
+}
+.document-note summary:hover {
+  text-decoration:underline;
+}
 .provenance-note {
   margin:8px 0;
   overflow-wrap:anywhere;
@@ -2766,4 +2777,48 @@ textarea { font:inherit; color:inherit; width:100%; resize:vertical; background:
   .quality-layout { grid-template-columns:minmax(0,1fr); gap:24px; margin-top:20px; }
   .quality-entry { flex-wrap:wrap; }
   .quality-entry-actions > *,#quality-more { min-height:44px; }
+}
+
+.civil-record {
+  margin:12px 0;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--bg);
+}
+.civil-record:last-of-type { border-bottom:1px solid var(--line); }
+.civil-record-title { margin:0 0 5px; font-size:.96rem; font-weight:700; }
+.civil-record .civil-record-reference { color:var(--muted); line-height:1.55; }
+.civil-record-scan {
+  display:inline-block;
+  margin-top:7px;
+  color:var(--primary);
+  font-size:.83rem;
+  font-weight:600;
+  text-underline-offset:3px;
+}
+.civil-record-transcription { margin-top:9px; }
+.civil-record-transcription summary {
+  width:fit-content;
+  color:var(--primary);
+  font-weight:650;
+  font-size:.86rem;
+  cursor:pointer;
+  padding:3px 0;
+}
+.civil-record-transcription summary:hover { text-decoration:underline; text-underline-offset:3px; }
+.civil-record-text {
+  margin:9px 0 0;
+  padding:11px 12px;
+  border-left:2px solid var(--primary);
+  background:var(--surface);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:.9rem;
+  line-height:1.65;
+}
+.civil-record .document-note { border-top:1px solid var(--line); padding-top:5px; }
+@media(min-width:1201px) {
+  .workspace:not(.detail-closed):has(.civil-record) { grid-template-columns:260px minmax(0,1fr) 420px; }
+  .workspace.search-closed:not(.detail-closed):has(.civil-record) { grid-template-columns:minmax(0,1fr) 420px; }
 }

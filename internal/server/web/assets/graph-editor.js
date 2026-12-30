@@ -404,7 +404,7 @@
     });
   }
   /** Convertit une saisie non vide selon le type déclaré dans le schéma ; `fail` interrompt avec un message. */
-  function readScalar(valueType, raw, fail) {
+  function readScalar(valueType, raw, fail, textLimit = 1024) {
     if (valueType === 'boolean') {
       if (!['true','false'].includes(raw)) fail('choisissez Oui ou Non.');
       return raw === 'true';
@@ -428,7 +428,7 @@
       }
       return value;
     }
-    if (raw.length > 1024 || raw.includes('\0')) fail('la valeur doit contenir au plus 1 024 caractères valides.');
+    if (raw.length > textLimit || raw.includes('\0')) fail('la valeur dépasse la longueur autorisée ou contient un caractère invalide.');
     return raw;
   }
   const attributeDefinitions = kind => state.schema.filter(t => t.category === 'attribute' && t.status !== 'retired' && t.subject_kinds?.includes(kind));
@@ -453,6 +453,8 @@
   }
   function attributeValueField(form, definition, { assertion = null, label, required = false, detailed = false }) {
     const type = definition.value_type;
+    const isTranscription = definition.name === 'civil_record_transcription';
+    const textLimit = isTranscription ? 16000 : 1024;
     const empty = required ? 'Choisir…' : 'Non renseigné';
     const known = Object.entries(attributeChoices[definition.name] || {});
     const before = assertion ? String(assertion.value_display ?? assertion.value) : '';
@@ -463,8 +465,8 @@
     const input = editField(form, label, { options, value:before, required, multiline:!options && type === 'string',
       placeholder:type === 'date' ? 'Ex. 1960, 1960-04 ou 1960-04-12' : '', hint:detailed ? [format, definition.description].filter(Boolean).join(' ') : '' });
     input.setAttribute('aria-label', label);
-    if (!options) input.maxLength = 1024;
-    if (type === 'string' && !options) { input.rows = 1; input.classList.add('attribute-text'); }
+    if (!options) input.maxLength = textLimit;
+    if (type === 'string' && !options) { input.rows = isTranscription ? 8 : 1; input.classList.add('attribute-text'); }
     if (type === 'number') input.inputMode = 'decimal';
     if (type === 'date' && !options) datePicker(input, label);
     const fail = message => { input.focus(); throw new Error(`${label} : ${message}`); };
@@ -476,8 +478,8 @@
       }
       if (!raw) return null;
       if (type === 'date') raw = raw.replace(/^(?:(\d{1,2})\/)?(\d{1,2})\/(\d{4})$/, (_, day, month, year) => [year, month, day].filter(Boolean).map(part => part.padStart(2, '0')).join('-'));
-      const value = readScalar(type, raw, fail);
-      if (type === 'string' && new platform.TextEncoder().encode(value).length > 1024) fail('ce texte est trop long. Réduisez-le.');
+      const value = readScalar(type, raw, fail, textLimit);
+      if (type === 'string' && new platform.TextEncoder().encode(value).length > textLimit) fail('ce texte est trop long. Réduisez-le.');
       return assertion && Object.is(value, assertion.value) ? undefined : value;
     } };
   }
