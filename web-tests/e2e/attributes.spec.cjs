@@ -162,3 +162,25 @@ test('le calendrier remplit un jour précis sans empêcher une date partielle @m
   await detail(page).getByRole('button', { name: 'Annuler' }).click();
   await expect(form(page)).toHaveCount(0);
 });
+
+test('la notice d’un appareil s’ouvre par un lien, sauf si l’adresse n’est pas en HTTPS', async ({ page }) => {
+  const url = 'https://example.test/notice.pdf';
+  await explore(page, 'Ordinateur fictif');
+  const notice = attribute(page, 'Notice');
+  const link = notice.getByRole('link', { name: 'Ouvrir la notice (nouvel onglet)' });
+  await expect(link).toHaveAttribute('href', url);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+
+  await edit(page);
+  await expect(field(page, 'Notice')).toHaveValue(url);
+  await field(page, 'Notice').fill('javascript:alert(1)');
+  await save(page);
+  await expect(notice).toContainText('javascript:alert(1)');
+  await expect(notice.getByRole('link')).toHaveCount(0);
+
+  await edit(page);
+  await field(page, 'Notice').fill(url);
+  await save(page);
+  await expect(link).toHaveAttribute('href', url);
+});

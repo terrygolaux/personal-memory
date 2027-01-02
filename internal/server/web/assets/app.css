@@ -2796,9 +2796,9 @@ textarea { font:inherit; color:inherit; width:100%; resize:vertical; background:
 .civil-record:last-of-type { border-bottom:1px solid var(--line); }
 .civil-record-title { margin:0 0 5px; font-size:.96rem; font-weight:700; }
 .civil-record .civil-record-reference { color:var(--muted); line-height:1.55; }
-.civil-record-scan {
-  display:inline-block;
-  margin-top:7px;
+.civil-record-scan { display:inline-block; margin-top:7px; }
+.civil-record-scan,
+.document-link {
   color:var(--primary);
   font-size:.83rem;
   font-weight:600;

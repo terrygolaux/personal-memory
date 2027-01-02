@@ -115,6 +115,8 @@ func main() {
 		s.defineType(memory.GraphType{Category: "attribute", Name: t.name, Description: "Attribut fictif " + t.name, SubjectKinds: []string{"vehicle"}, ValueType: t.value})
 	}
 
+	s.defineType(memory.GraphType{Category: "attribute", Name: "manual_url", Description: "Notice fictive", SubjectKinds: []string{"device"}, ValueType: "string"})
+
 	// Incomplete and contradictory records for the quality page, apart from the family.
 	nadia := s.person("Nadia", "Voisine")
 	s.attribute("birth_date", nadia, "1970")
@@ -138,6 +140,7 @@ func main() {
 	nantes := s.entity("Nantes fictive", "place")
 	brest := s.entity("Brest fictive", "place")
 	laptop := s.entity("Ordinateur fictif", "device")
+	s.attribute("manual_url", laptop, "https://example.test/notice.pdf")
 	household := s.entity("Foyer Exemple fictif", "foyer")
 
 	for _, child := range []memory.Entity{alice, gaston} {

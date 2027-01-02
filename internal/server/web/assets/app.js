@@ -116,6 +116,7 @@
     gift_idea_url: 'Lien du produit',
     gift_total_paid_eur: 'Total payé (€)',
     homelab_description: 'Description',
+    manual_url: 'Notice',
     nickname: 'Surnom',
     offer_estimated_annual_package_eur: 'Package annuel estimé (€)',
     offer_evidence_context: 'Précisions sur la preuve',
@@ -613,6 +614,20 @@
   function attributeValue(assertion) {
     return assertion.value_display ?? attributeChoices[assertion.type]?.[assertion.value] ?? (typeof assertion.value === 'boolean' ? (assertion.value ? 'Oui' : 'Non') : String(assertion.value ?? ''));
   }
+  function attributeContent(assertion) {
+    const value = attributeValue(assertion);
+    if (assertion.type === 'civil_record_transcription') return civilRecordTranscript(value, 'Acte d’état civil');
+    const content = text('p', value);
+    if (assertion.type === 'manual_url' && /^https:\/\//iu.test(value) && URL.canParse(value)) {
+      const link = text('a', 'Ouvrir la notice', 'document-link');
+      link.href = value;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', 'Ouvrir la notice (nouvel onglet)');
+      content.replaceChildren(link);
+    }
+    return content;
+  }
   function documentReference(value) {
     // Keep an identifiable citation from the note. Narrative excerpts stay in the disclosure.
     const firstLine = value.trim().split(/\r?\n/, 1)[0]
@@ -782,9 +797,7 @@
     if (isAttribute && editing) {
       const summary = text('div', '', 'attribute-summary');
       const labelText = label.textContent;
-      const value = attributeValue(assertion);
-      append(summary, label, assertion.type === 'civil_record_transcription'
-        ? civilRecordTranscript(value, 'Acte d’état civil') : text('p', value));
+      append(summary, label, attributeContent(assertion));
       article.append(entryHeading(summary, 'assertion', assertion, {label:labelText}));
       return article;
     }
